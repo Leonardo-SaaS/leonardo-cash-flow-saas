@@ -1,12 +1,24 @@
-/* Home Page - Replace this page layout, components, content, behavior with what you want and translate to the language of the user */
-const Index = () => {
+import { CashFlowProvider } from '@/contexts/CashFlowContext'
+import { SummaryCards } from '@/components/dashboard/SummaryCards'
+import { TransactionForm } from '@/components/dashboard/TransactionForm'
+import { TransactionHistory } from '@/components/dashboard/TransactionHistory'
+
+export default function Index() {
   return (
-    <div className="container mx-auto py-8 px-4">
-      <h1 className="text-3xl font-bold mb-6">
-        This is a example page ready to be rewritten with your own content
-      </h1>
-    </div>
+    <CashFlowProvider>
+      <div className="space-y-6">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Visão Geral</h2>
+          <p className="text-slate-500 mt-1">Gerencie suas entradas e saídas de caixa.</p>
+        </div>
+
+        <SummaryCards />
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <TransactionForm />
+          <TransactionHistory />
+        </div>
+      </div>
+    </CashFlowProvider>
   )
 }
-
-export default Index

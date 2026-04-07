@@ -4,8 +4,11 @@ export interface Category {
   id: string
   name: string
   type: TransactionType
-  color?: string
-  isDefault?: boolean
+  color: string
+  is_custom: boolean
+  user_id: string
+  created?: string
+  updated?: string
 }
 
 export interface Transaction {
@@ -15,4 +18,7 @@ export interface Transaction {
   amount: number
   date: string // ISO date string
   method: string
+  user_id: string
+  created?: string
+  updated?: string
 }

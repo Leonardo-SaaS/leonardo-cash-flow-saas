@@ -41,9 +41,12 @@ export function TransactionForm() {
     setAmountStr(formatCurrencyInput(e.target.value))
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const amount = parseCurrencyInput(amountStr)
+    setFieldErrors({})
 
     if (!amount || !categoryId || !method || !date) {
       toast({
@@ -54,25 +57,37 @@ export function TransactionForm() {
       return
     }
 
-    addTransaction({
-      type,
-      categoryId,
-      amount,
-      method,
-      date: date.toISOString(),
-    })
+    try {
+      await addTransaction({
+        type,
+        categoryId,
+        amount,
+        method,
+        date: date.toISOString(),
+      } as any)
 
-    toast({
-      title: 'Sucesso',
-      description: 'Transação registrada com sucesso!',
-      className: 'bg-emerald-50 border-emerald-200 text-emerald-900',
-    })
+      toast({
+        title: 'Sucesso',
+        description: 'Transação registrada com sucesso!',
+        className: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+      })
 
-    // Reset form
-    setAmountStr('')
-    setCategoryId('')
-    setMethod('')
-    setDate(new Date())
+      // Reset form
+      setAmountStr('')
+      setCategoryId('')
+      setMethod('')
+      setDate(new Date())
+    } catch (error: any) {
+      if (error.response?.data) {
+        const errors: Record<string, string> = {}
+        Object.entries(error.response.data).forEach(([key, val]: any) => {
+          errors[key] = val.message
+        })
+        setFieldErrors(errors)
+      } else {
+        toast({ title: 'Erro ao salvar transação', variant: 'destructive' })
+      }
+    }
   }
 
   return (
@@ -128,6 +143,9 @@ export function TransactionForm() {
               onChange={handleAmountChange}
               className="text-lg font-medium"
             />
+            {fieldErrors.amount && (
+              <span className="text-xs text-red-500">{fieldErrors.amount}</span>
+            )}
           </div>
 
           <div className="space-y-2">

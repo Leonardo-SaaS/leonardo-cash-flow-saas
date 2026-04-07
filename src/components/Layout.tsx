@@ -1,10 +1,18 @@
 import { Outlet, Link, useLocation } from 'react-router-dom'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { LayoutDashboard, Settings, Search } from 'lucide-react'
+import { LayoutDashboard, Settings, Search, LogOut } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useAuth } from '@/hooks/use-auth'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 export default function Layout() {
   const location = useLocation()
+  const { user, signOut } = useAuth()
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
       <header className="sticky top-0 z-20 bg-white border-b shadow-sm">
@@ -47,13 +55,29 @@ export default function Layout() {
           </div>
           <div className="flex items-center gap-4">
             <div className="text-right hidden sm:block">
-              <p className="text-sm font-medium text-slate-900 leading-none">Usuário</p>
-              <p className="text-xs text-slate-500 mt-1">Admin</p>
+              <p className="text-sm font-medium text-slate-900 leading-none">
+                {user?.name || 'Usuário'}
+              </p>
+              <p className="text-xs text-slate-500 mt-1">{user?.email}</p>
             </div>
-            <Avatar className="h-10 w-10 border-2 border-indigo-100">
-              <AvatarImage src="https://img.usecurling.com/ppl/thumbnail?gender=male&seed=1" />
-              <AvatarFallback>US</AvatarFallback>
-            </Avatar>
+            <DropdownMenu>
+              <DropdownMenuTrigger className="outline-none">
+                <Avatar className="h-10 w-10 border-2 border-indigo-100 cursor-pointer">
+                  <AvatarImage
+                    src={`https://img.usecurling.com/ppl/thumbnail?seed=${user?.id || '1'}`}
+                  />
+                  <AvatarFallback>
+                    {user?.name?.[0] || user?.email?.[0]?.toUpperCase() || 'U'}
+                  </AvatarFallback>
+                </Avatar>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem onClick={signOut} className="text-rose-600 cursor-pointer">
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Sair da Conta
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
         {/* Mobile Nav */}

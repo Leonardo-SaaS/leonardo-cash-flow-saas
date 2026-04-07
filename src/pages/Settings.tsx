@@ -41,22 +41,41 @@ export default function Settings() {
     setIsOpen(true)
   }
 
-  const handleSave = () => {
-    if (!name.trim()) return
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
-    if (editing) {
-      updateCategory(editing.id, { name, type, color })
-      toast({ title: 'Categoria atualizada' })
-    } else {
-      addCategory({ name, type, color })
-      toast({ title: 'Categoria criada com sucesso' })
+  const handleSave = async () => {
+    if (!name.trim()) return
+    setFieldErrors({})
+
+    try {
+      if (editing) {
+        await updateCategory(editing.id, { name, type, color })
+        toast({ title: 'Categoria atualizada' })
+      } else {
+        await addCategory({ name, type, color, is_custom: true } as any)
+        toast({ title: 'Categoria criada com sucesso' })
+      }
+      setIsOpen(false)
+    } catch (error: any) {
+      if (error.response?.data) {
+        const errors: Record<string, string> = {}
+        Object.entries(error.response.data).forEach(([key, val]: any) => {
+          errors[key] = val.message
+        })
+        setFieldErrors(errors)
+      } else {
+        toast({ title: 'Erro ao salvar categoria', variant: 'destructive' })
+      }
     }
-    setIsOpen(false)
   }
 
-  const handleDelete = (id: string) => {
-    deleteCategory(id)
-    toast({ title: 'Categoria removida' })
+  const handleDelete = async (id: string) => {
+    try {
+      await deleteCategory(id)
+      toast({ title: 'Categoria removida' })
+    } catch (e) {
+      toast({ title: 'Erro ao remover', variant: 'destructive' })
+    }
   }
 
   return (
@@ -111,7 +130,7 @@ export default function Settings() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  {cat.isDefault ? (
+                  {!cat.is_custom ? (
                     <div className="flex items-center text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full">
                       <ShieldCheck className="w-3.5 h-3.5 mr-1" /> Padrão
                     </div>
@@ -155,6 +174,7 @@ export default function Settings() {
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ex: Assinaturas Mensais"
               />
+              {fieldErrors.name && <span className="text-xs text-red-500">{fieldErrors.name}</span>}
             </div>
             <div className="grid gap-2">
               <Label>Tipo de Transação</Label>

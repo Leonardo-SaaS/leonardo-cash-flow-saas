@@ -251,9 +251,5 @@ function DashboardContent() {
 }
 
 export default function Index() {
-  return (
-    <CashFlowProvider>
-      <DashboardContent />
-    </CashFlowProvider>
-  )
+  return <DashboardContent />
 }

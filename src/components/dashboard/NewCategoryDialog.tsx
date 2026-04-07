@@ -29,17 +29,37 @@ export function NewCategoryDialog() {
   const { addCategory } = useCashFlow()
   const { toast } = useToast()
 
-  const handleSave = () => {
-    if (!name.trim()) return
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
-    addCategory({ name, type })
-    toast({
-      title: 'Sucesso!',
-      description: 'Nova categoria adicionada.',
-    })
-    setOpen(false)
-    setName('')
-    setType('expense')
+  const handleSave = async () => {
+    if (!name.trim()) return
+    setFieldErrors({})
+
+    try {
+      await addCategory({
+        name,
+        type,
+        color: type === 'income' ? '#10b981' : '#f43f5e',
+        is_custom: true,
+      } as any)
+      toast({
+        title: 'Sucesso!',
+        description: 'Nova categoria adicionada.',
+      })
+      setOpen(false)
+      setName('')
+      setType('expense')
+    } catch (error: any) {
+      if (error.response?.data) {
+        const errors: Record<string, string> = {}
+        Object.entries(error.response.data).forEach(([key, val]: any) => {
+          errors[key] = val.message
+        })
+        setFieldErrors(errors)
+      } else {
+        toast({ title: 'Erro ao salvar categoria', variant: 'destructive' })
+      }
+    }
   }
 
   return (
@@ -63,6 +83,7 @@ export function NewCategoryDialog() {
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
+            {fieldErrors.name && <span className="text-xs text-red-500">{fieldErrors.name}</span>}
           </div>
           <div className="grid gap-2">
             <Label htmlFor="type">Tipo Padrão</Label>

@@ -21,20 +21,16 @@ export type Transaction = {
   expand?: { categoryId?: { name: string; color: string } }
 }
 
+export function getPeriodDates(period: 'month' | 'quarter' | 'year') {
+  const now = new Date()
+  if (period === 'month') return { start: startOfMonth(now), end: endOfMonth(now) }
+  if (period === 'quarter') return { start: startOfQuarter(now), end: endOfQuarter(now) }
+  return { start: startOfYear(now), end: endOfYear(now) }
+}
+
 export function useReportsData(transactions: Transaction[], period: 'month' | 'quarter' | 'year') {
   const periodFilteredTransactions = useMemo(() => {
-    const now = new Date()
-    let start, end
-    if (period === 'month') {
-      start = startOfMonth(now)
-      end = endOfMonth(now)
-    } else if (period === 'quarter') {
-      start = startOfQuarter(now)
-      end = endOfQuarter(now)
-    } else {
-      start = startOfYear(now)
-      end = endOfYear(now)
-    }
+    const { start, end } = getPeriodDates(period)
     return transactions.filter((t) => isWithinInterval(parseISO(t.date), { start, end }))
   }, [transactions, period])
 
@@ -58,21 +54,27 @@ export function useReportsData(transactions: Transaction[], period: 'month' | 'q
     return { income, expense, net: income - expense, maxIncome, maxExpense }
   }, [periodFilteredTransactions])
 
-  const expenseDistribution = useMemo(() => {
-    const expenses = periodFilteredTransactions.filter((t) => t.type === 'expense')
-    const grouped = expenses.reduce(
-      (acc, t) => {
-        const name = t.expand?.categoryId?.name || 'Outros'
-        const color = t.expand?.categoryId?.color || '#cbd5e1'
-        if (!acc[name]) acc[name] = { name, value: 0, fill: color }
-        acc[name].value += t.amount
-        return acc
-      },
-      {} as Record<string, { name: string; value: number; fill: string }>,
-    )
-    return Object.values(grouped)
-      .sort((a, b) => b.value - a.value)
-      .slice(0, 10)
+  const { incomeDistribution, expenseDistribution } = useMemo(() => {
+    const expenses: Record<string, { name: string; value: number; fill: string }> = {}
+    const incomes: Record<string, { name: string; value: number; fill: string }> = {}
+
+    periodFilteredTransactions.forEach((t) => {
+      const name = t.expand?.categoryId?.name || 'Outros'
+      const color = t.expand?.categoryId?.color || '#cbd5e1'
+
+      if (t.type === 'expense') {
+        if (!expenses[name]) expenses[name] = { name, value: 0, fill: color }
+        expenses[name].value += t.amount
+      } else {
+        if (!incomes[name]) incomes[name] = { name, value: 0, fill: color }
+        incomes[name].value += t.amount
+      }
+    })
+
+    return {
+      incomeDistribution: Object.values(incomes).sort((a, b) => b.value - a.value),
+      expenseDistribution: Object.values(expenses).sort((a, b) => b.value - a.value),
+    }
   }, [periodFilteredTransactions])
 
   const last12MonthsData = useMemo(() => {
@@ -103,5 +105,5 @@ export function useReportsData(transactions: Transaction[], period: 'month' | 'q
     return months
   }, [transactions])
 
-  return { summary, expenseDistribution, last12MonthsData }
+  return { summary, incomeDistribution, expenseDistribution, last12MonthsData }
 }

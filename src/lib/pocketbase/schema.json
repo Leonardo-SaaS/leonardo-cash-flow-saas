@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-04-07T23:16:21.519Z",
+  "generatedAt": "2026-04-07T23:26:43.727Z",
   "collections": [
     {
       "name": "users",
@@ -226,6 +226,13 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "type",
+          "type": "select",
+          "required": false,
+          "system": false,
+          "selectValues": ["income", "expense", "both"]
         }
       ],
       "indexes": ["CREATE UNIQUE INDEX idx_methods_name_user ON methods (name, user_id)"]

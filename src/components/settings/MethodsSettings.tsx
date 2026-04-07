@@ -12,6 +12,24 @@ import {
 } from '@/components/ui/dialog'
 import { Method } from '@/types'
 import { Edit, Trash2, Plus, ShieldCheck } from 'lucide-react'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { useToast } from '@/hooks/use-toast'
 import { useMethods } from '@/hooks/use-methods'
 import { createMethod, updateMethod, deleteMethod } from '@/services/methods'
@@ -25,12 +43,14 @@ export function MethodsSettings() {
 
   const [name, setName] = useState('')
   const [color, setColor] = useState('#3b82f6')
+  const [type, setType] = useState<'income' | 'expense' | 'both'>('both')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
   const openModal = (method?: Method) => {
     setEditing(method || null)
     setName(method?.name || '')
     setColor(method?.color || '#3b82f6')
+    setType(method?.type || 'both')
     setIsOpen(true)
   }
 
@@ -54,10 +74,10 @@ export function MethodsSettings() {
 
     try {
       if (editing) {
-        await updateMethod(editing.id, { name, color })
+        await updateMethod(editing.id, { name, color, type })
         toast({ title: 'Método atualizado' })
       } else {
-        await createMethod({ name, color, is_custom: true })
+        await createMethod({ name, color, type, is_custom: true })
         toast({ title: 'Método criado com sucesso' })
       }
       setIsOpen(false)
@@ -119,8 +139,15 @@ export function MethodsSettings() {
                 </div>
 
                 <div className="flex items-center gap-2">
+                  <div className="flex items-center text-[10px] font-semibold tracking-wider uppercase text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+                    {method.type === 'income'
+                      ? 'Entrada'
+                      : method.type === 'expense'
+                        ? 'Saída'
+                        : 'Ambos'}
+                  </div>
                   {!method.is_custom ? (
-                    <div className="flex items-center text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full">
+                    <div className="flex items-center text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full ml-2">
                       <ShieldCheck className="w-3.5 h-3.5 mr-1" /> Padrão
                     </div>
                   ) : (
@@ -133,14 +160,35 @@ export function MethodsSettings() {
                       >
                         <Edit className="w-4 h-4" />
                       </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleDelete(method.id)}
-                        className="text-slate-400 hover:text-rose-600"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="text-slate-400 hover:text-rose-600"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Excluir método?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              Tem certeza que deseja excluir o método "{method.name}"? Esta ação não
+                              pode ser desfeita.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => handleDelete(method.id)}
+                              className="bg-rose-500 hover:bg-rose-600 text-white"
+                            >
+                              Excluir
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </>
                   )}
                 </div>
@@ -164,6 +212,19 @@ export function MethodsSettings() {
                 placeholder="Ex: Vale Alimentação"
               />
               {fieldErrors.name && <span className="text-xs text-red-500">{fieldErrors.name}</span>}
+            </div>
+            <div className="grid gap-2">
+              <Label>Tipo de Transação</Label>
+              <Select value={type} onValueChange={(val: any) => setType(val)}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione o tipo" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="both">Ambos (Entrada e Saída)</SelectItem>
+                  <SelectItem value="income">Apenas Entrada</SelectItem>
+                  <SelectItem value="expense">Apenas Saída</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div className="grid gap-2">
               <Label>Cor de Identificação</Label>

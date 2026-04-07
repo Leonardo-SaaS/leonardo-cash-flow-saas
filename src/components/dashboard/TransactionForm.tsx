@@ -156,17 +156,19 @@ export function TransactionForm() {
                 />
               </SelectTrigger>
               <SelectContent>
-                {methods.map((m) => (
-                  <SelectItem key={m.id} value={m.name}>
-                    <div className="flex items-center gap-2">
-                      <div
-                        className="w-2.5 h-2.5 rounded-full"
-                        style={{ backgroundColor: m.color }}
-                      />
-                      {m.name}
-                    </div>
-                  </SelectItem>
-                ))}
+                {methods
+                  .filter((m) => !m.type || m.type === 'both' || m.type === type)
+                  .map((m) => (
+                    <SelectItem key={m.id} value={m.name}>
+                      <div className="flex items-center gap-2">
+                        <div
+                          className="w-2.5 h-2.5 rounded-full"
+                          style={{ backgroundColor: m.color }}
+                        />
+                        {m.name}
+                      </div>
+                    </SelectItem>
+                  ))}
               </SelectContent>
             </Select>
           </div>

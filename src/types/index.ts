@@ -5,6 +5,7 @@ export interface Method {
   name: string
   color: string
   is_custom: boolean
+  type?: 'income' | 'expense' | 'both'
   user_id: string
   created?: string
   updated?: string

@@ -5,3 +5,5 @@ export const getTransactions = () =>
     expand: 'categoryId',
     sort: '-date',
   })
+
+export const createTransaction = (data: any) => pb.collection('transactions').create(data)

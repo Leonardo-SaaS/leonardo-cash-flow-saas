@@ -1,6 +1,6 @@
 import { Outlet, Link, useLocation } from 'react-router-dom'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { LayoutDashboard, Settings, Search, LogOut } from 'lucide-react'
+import { LayoutDashboard, Settings, Search, LogOut, CreditCard } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/hooks/use-auth'
 import {
@@ -30,6 +30,7 @@ export default function Layout() {
             <nav className="hidden md:flex ml-8 gap-1">
               {[
                 { path: '/', label: 'Dashboard', icon: LayoutDashboard },
+                { path: '/cards', label: 'Cartões', icon: CreditCard },
                 { path: '/search', label: 'Busca Avançada', icon: Search },
                 { path: '/settings', label: 'Configurações', icon: Settings },
               ].map((item) => {
@@ -84,6 +85,7 @@ export default function Layout() {
         <div className="md:hidden border-t bg-slate-50 px-4 py-2 flex overflow-x-auto gap-2 scrollbar-none">
           {[
             { path: '/', label: 'Dashboard', icon: LayoutDashboard },
+            { path: '/cards', label: 'Cartões', icon: CreditCard },
             { path: '/search', label: 'Busca Avançada', icon: Search },
             { path: '/settings', label: 'Configurações', icon: Settings },
           ].map((item) => {

@@ -10,6 +10,7 @@ import {
   TrendingDown,
   Calendar,
   BriefcaseBusiness,
+  PieChart as PieChartIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/hooks/use-auth'
@@ -45,6 +46,7 @@ export default function Layout() {
                 { path: '/external-entries', label: 'Entradas Ext.', icon: BriefcaseBusiness },
                 { path: '/external-expenses', label: 'Saídas Ext.', icon: TrendingDown },
                 { path: '/previsao', label: 'Previsão', icon: Calendar },
+                { path: '/reports', label: 'Relatórios', icon: PieChartIcon },
                 { path: '/search', label: 'Busca Avançada', icon: Search },
                 { path: '/settings', label: 'Configurações', icon: Settings },
               ].map((item) => {
@@ -104,6 +106,7 @@ export default function Layout() {
             { path: '/external-entries', label: 'Entradas Ext.', icon: BriefcaseBusiness },
             { path: '/external-expenses', label: 'Saídas Ext.', icon: TrendingDown },
             { path: '/previsao', label: 'Previsão', icon: Calendar },
+            { path: '/reports', label: 'Relatórios', icon: PieChartIcon },
             { path: '/search', label: 'Busca Avançada', icon: Search },
             { path: '/settings', label: 'Configurações', icon: Settings },
           ].map((item) => {

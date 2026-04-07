@@ -59,10 +59,24 @@ export function CashFlowProvider({ children }: { children: ReactNode }) {
   }
 
   const addCategory = async (categoryData: Omit<Category, 'id' | 'created' | 'updated'>) => {
+    const exists = categories.some(
+      (c) => c.name.trim().toLowerCase() === categoryData.name.trim().toLowerCase(),
+    )
+    if (exists) {
+      throw new Error('Uma categoria com este nome já existe.')
+    }
     return await createCategory(categoryData)
   }
 
   const updateCategoryHandler = async (id: string, data: Partial<Category>) => {
+    if (data.name) {
+      const exists = categories.some(
+        (c) => c.id !== id && c.name.trim().toLowerCase() === data.name!.trim().toLowerCase(),
+      )
+      if (exists) {
+        throw new Error('Uma categoria com este nome já existe.')
+      }
+    }
     return await updateCategory(id, data)
   }
 

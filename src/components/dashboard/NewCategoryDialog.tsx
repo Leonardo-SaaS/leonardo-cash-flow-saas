@@ -50,7 +50,10 @@ export function NewCategoryDialog() {
       setName('')
       setType('expense')
     } catch (error: any) {
-      if (error.response?.data) {
+      if (error instanceof Error && error.message === 'Uma categoria com este nome já existe.') {
+        setFieldErrors({ name: error.message })
+        toast({ title: 'Erro de validação', description: error.message, variant: 'destructive' })
+      } else if (error.response?.data) {
         const errors: Record<string, string> = {}
         Object.entries(error.response.data).forEach(([key, val]: any) => {
           errors[key] = val.message

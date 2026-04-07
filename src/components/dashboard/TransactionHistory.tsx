@@ -17,8 +17,8 @@ import { Transaction } from '@/types'
 export function TransactionHistory({ transactions }: { transactions: Transaction[] }) {
   const { categories } = useCashFlow()
 
-  const getCategoryName = (id: string) => {
-    return categories.find((c) => c.id === id)?.name || 'Desconhecida'
+  const getCategory = (id: string) => {
+    return categories.find((c) => c.id === id)
   }
 
   return (
@@ -72,7 +72,15 @@ export function TransactionHistory({ transactions }: { transactions: Transaction
                       {t.type === 'income' ? 'Entrada' : 'Saída'}
                     </span>
                   </TableCell>
-                  <TableCell className="font-medium">{getCategoryName(t.categoryId)}</TableCell>
+                  <TableCell className="font-medium">
+                    <div className="flex items-center gap-2">
+                      <div
+                        className="w-3 h-3 rounded-full shadow-inner"
+                        style={{ backgroundColor: getCategory(t.categoryId)?.color || '#ccc' }}
+                      />
+                      {getCategory(t.categoryId)?.name || 'Desconhecida'}
+                    </div>
+                  </TableCell>
                   <TableCell className="hidden sm:table-cell text-slate-500">{t.method}</TableCell>
                   <TableCell
                     className={cn(

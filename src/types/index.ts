@@ -4,6 +4,8 @@ export interface Category {
   id: string
   name: string
   type: TransactionType
+  color?: string
+  isDefault?: boolean
 }
 
 export interface Transaction {

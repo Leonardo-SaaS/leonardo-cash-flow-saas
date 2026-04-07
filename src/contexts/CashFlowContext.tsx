@@ -2,13 +2,13 @@ import React, { createContext, useContext, useState, ReactNode } from 'react'
 import { Transaction, Category } from '@/types'
 
 const INITIAL_CATEGORIES: Category[] = [
-  { id: '1', name: 'Venda a Crédito', type: 'income' },
-  { id: '2', name: 'Venda a Débito', type: 'income' },
-  { id: '3', name: 'Venda a Dinheiro', type: 'income' },
-  { id: '4', name: 'Salário', type: 'income' },
-  { id: '5', name: 'Água', type: 'expense' },
-  { id: '6', name: 'Aluguel', type: 'expense' },
-  { id: '7', name: 'Energia Elétrica', type: 'expense' },
+  { id: '1', name: 'Venda a Crédito', type: 'income', isDefault: true, color: '#10b981' },
+  { id: '2', name: 'Venda a Débito', type: 'income', isDefault: true, color: '#34d399' },
+  { id: '3', name: 'Venda a Dinheiro', type: 'income', isDefault: true, color: '#059669' },
+  { id: '4', name: 'Salário', type: 'income', isDefault: true, color: '#047857' },
+  { id: '5', name: 'Água', type: 'expense', isDefault: true, color: '#3b82f6' },
+  { id: '6', name: 'Aluguel', type: 'expense', isDefault: true, color: '#f43f5e' },
+  { id: '7', name: 'Energia Elétrica', type: 'expense', isDefault: true, color: '#eab308' },
 ]
 
 const getMockDate = (daysAgo: number) => new Date(Date.now() - daysAgo * 86400000).toISOString()
@@ -97,6 +97,8 @@ interface CashFlowContextType {
   categories: Category[]
   addTransaction: (t: Omit<Transaction, 'id'>) => void
   addCategory: (c: Omit<Category, 'id'>) => void
+  updateCategory: (id: string, data: Partial<Category>) => void
+  deleteCategory: (id: string) => void
 }
 
 const CashFlowContext = createContext<CashFlowContextType | undefined>(undefined)
@@ -121,8 +123,25 @@ export function CashFlowProvider({ children }: { children: ReactNode }) {
     setCategories((prev) => [...prev, newCategory])
   }
 
+  const updateCategory = (id: string, data: Partial<Category>) => {
+    setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, ...data } : c)))
+  }
+
+  const deleteCategory = (id: string) => {
+    setCategories((prev) => prev.filter((c) => c.id !== id))
+  }
+
   return (
-    <CashFlowContext.Provider value={{ transactions, categories, addTransaction, addCategory }}>
+    <CashFlowContext.Provider
+      value={{
+        transactions,
+        categories,
+        addTransaction,
+        addCategory,
+        updateCategory,
+        deleteCategory,
+      }}
+    >
       {children}
     </CashFlowContext.Provider>
   )

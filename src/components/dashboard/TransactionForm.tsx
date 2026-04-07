@@ -22,11 +22,11 @@ import { TransactionType } from '@/types'
 import { formatCurrencyInput, parseCurrencyInput } from '@/lib/formatters'
 import { useToast } from '@/hooks/use-toast'
 import { NewCategoryDialog } from './NewCategoryDialog'
-
-const METHODS = ['Dinheiro', 'Débito', 'Crédito', 'Transferência']
+import { useMethods } from '@/hooks/use-methods'
 
 export function TransactionForm() {
   const { categories, addTransaction } = useCashFlow()
+  const { methods, loading: methodsLoading } = useMethods()
   const { toast } = useToast()
 
   const [type, setType] = useState<TransactionType>('income')
@@ -72,7 +72,6 @@ export function TransactionForm() {
         className: 'bg-emerald-50 border-emerald-200 text-emerald-900',
       })
 
-      // Reset form
       setAmountStr('')
       setCategoryId('')
       setMethod('')
@@ -150,14 +149,22 @@ export function TransactionForm() {
 
           <div className="space-y-2">
             <Label htmlFor="method">Método de Transação</Label>
-            <Select value={method} onValueChange={setMethod}>
+            <Select value={method} onValueChange={setMethod} disabled={methodsLoading}>
               <SelectTrigger id="method">
-                <SelectValue placeholder="Selecione o método" />
+                <SelectValue
+                  placeholder={methodsLoading ? 'Carregando...' : 'Selecione o método'}
+                />
               </SelectTrigger>
               <SelectContent>
-                {METHODS.map((m) => (
-                  <SelectItem key={m} value={m}>
-                    {m}
+                {methods.map((m) => (
+                  <SelectItem key={m.id} value={m.name}>
+                    <div className="flex items-center gap-2">
+                      <div
+                        className="w-2.5 h-2.5 rounded-full"
+                        style={{ backgroundColor: m.color }}
+                      />
+                      {m.name}
+                    </div>
                   </SelectItem>
                 ))}
               </SelectContent>

@@ -1,5 +1,15 @@
 export type TransactionType = 'income' | 'expense'
 
+export interface Method {
+  id: string
+  name: string
+  color: string
+  is_custom: boolean
+  user_id: string
+  created?: string
+  updated?: string
+}
+
 export interface Category {
   id: string
   name: string

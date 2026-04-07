@@ -90,6 +90,17 @@ export interface Forecast {
   }
 }
 
+export interface ExternalEntry {
+  id: string
+  user_id: string
+  source: string
+  description: string
+  value: number
+  entry_date: string
+  created?: string
+  updated?: string
+}
+
 export interface Receivable {
   id: string
   user_id: string

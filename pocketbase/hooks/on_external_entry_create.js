@@ -32,6 +32,7 @@ onRecordAfterCreateSuccess((e) => {
   tx.set('amount', value)
   tx.set('method', 'Entrada Externa')
   tx.set('date', date)
+  tx.set('external_id', record.id)
   $app.save(tx)
 
   e.next()

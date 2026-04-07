@@ -11,6 +11,7 @@ import Cards from './pages/Cards'
 import Receivables from './pages/Receivables'
 import Forecast from './pages/Forecast'
 import ExternalEntries from './pages/ExternalEntries'
+import ExternalExpenses from './pages/ExternalExpenses'
 import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
 import ForgotPassword from './pages/auth/ForgotPassword'
@@ -41,6 +42,7 @@ const AppRoutes = () => (
       <Route path="/contas-a-receber" element={<Receivables />} />
       <Route path="/previsao" element={<Forecast />} />
       <Route path="/external-entries" element={<ExternalEntries />} />
+      <Route path="/external-expenses" element={<ExternalExpenses />} />
       <Route path="/settings" element={<Settings />} />
       <Route path="/search" element={<Search />} />
     </Route>

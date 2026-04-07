@@ -7,6 +7,7 @@ import {
   LogOut,
   CreditCard,
   TrendingUp,
+  TrendingDown,
   Calendar,
   BriefcaseBusiness,
 } from 'lucide-react'
@@ -42,6 +43,7 @@ export default function Layout() {
                 { path: '/cards', label: 'Cartões', icon: CreditCard },
                 { path: '/contas-a-receber', label: 'A Receber', icon: TrendingUp },
                 { path: '/external-entries', label: 'Entradas Ext.', icon: BriefcaseBusiness },
+                { path: '/external-expenses', label: 'Saídas Ext.', icon: TrendingDown },
                 { path: '/previsao', label: 'Previsão', icon: Calendar },
                 { path: '/search', label: 'Busca Avançada', icon: Search },
                 { path: '/settings', label: 'Configurações', icon: Settings },
@@ -100,6 +102,7 @@ export default function Layout() {
             { path: '/cards', label: 'Cartões', icon: CreditCard },
             { path: '/contas-a-receber', label: 'A Receber', icon: TrendingUp },
             { path: '/external-entries', label: 'Entradas Ext.', icon: BriefcaseBusiness },
+            { path: '/external-expenses', label: 'Saídas Ext.', icon: TrendingDown },
             { path: '/previsao', label: 'Previsão', icon: Calendar },
             { path: '/search', label: 'Busca Avançada', icon: Search },
             { path: '/settings', label: 'Configurações', icon: Settings },

@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react'
 import { Plus, CalendarIcon, BriefcaseBusiness, Trash2 } from 'lucide-react'
 import { format, parseISO, getMonth, getYear, getQuarter, getDate } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { useForm } from 'react-hook-form'
+import { useForm, Controller } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 
@@ -25,6 +25,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import {
   Select,
   SelectContent,
@@ -52,9 +62,33 @@ const formSchema = z.object({
   entry_date: z.date({ required_error: 'A data é obrigatória' }),
 })
 
+const formatCurrencyInput = (value: string | number | undefined) => {
+  if (value === undefined || value === null) return ''
+  if (typeof value === 'number') {
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+    }).format(value)
+  }
+  const numericValue = value.replace(/\D/g, '')
+  const amount = parseInt(numericValue, 10) / 100
+  if (isNaN(amount)) return ''
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+  }).format(amount)
+}
+
+const parseCurrencyInput = (value: string) => {
+  const numericValue = value.replace(/\D/g, '')
+  const parsed = parseInt(numericValue, 10) / 100
+  return isNaN(parsed) ? undefined : parsed
+}
+
 export default function ExternalEntries() {
   const [entries, setEntries] = useState<ExternalEntry[]>([])
   const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [entryToDelete, setEntryToDelete] = useState<string | null>(null)
   const { toast } = useToast()
 
   const [filterMonth, setFilterMonth] = useState<string>('all')
@@ -118,7 +152,6 @@ export default function ExternalEntries() {
   }
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Tem certeza que deseja excluir esta entrada?')) return
     try {
       await deleteExternalEntry(id)
       toast({
@@ -132,6 +165,8 @@ export default function ExternalEntries() {
         description: 'Não foi possível excluir a entrada.',
         variant: 'destructive',
       })
+    } finally {
+      setEntryToDelete(null)
     }
   }
 
@@ -164,7 +199,7 @@ export default function ExternalEntries() {
   const years = Array.from({ length: 5 }, (_, i) => (currentYear - 2 + i).toString())
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in-up">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
@@ -215,12 +250,21 @@ export default function ExternalEntries() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="value">Valor (R$)</Label>
-                <Input
-                  id="value"
-                  type="number"
-                  step="0.01"
-                  placeholder="0,00"
-                  {...form.register('value')}
+                <Controller
+                  name="value"
+                  control={form.control}
+                  render={({ field: { onChange, value, ref } }) => (
+                    <Input
+                      ref={ref}
+                      id="value"
+                      type="text"
+                      placeholder="R$ 0,00"
+                      value={formatCurrencyInput(value)}
+                      onChange={(e) => {
+                        onChange(parseCurrencyInput(e.target.value))
+                      }}
+                    />
+                  )}
                 />
                 {form.formState.errors.value && (
                   <p className="text-sm text-red-500">{form.formState.errors.value.message}</p>
@@ -330,10 +374,10 @@ export default function ExternalEntries() {
           </div>
         </div>
 
-        <div className="rounded-md border">
+        <div className="rounded-md border overflow-hidden">
           <Table>
             <TableHeader>
-              <TableRow className="bg-slate-50">
+              <TableRow className="bg-slate-50 hover:bg-slate-50">
                 <TableHead>Data</TableHead>
                 <TableHead>Fonte</TableHead>
                 <TableHead>Descrição</TableHead>
@@ -363,8 +407,8 @@ export default function ExternalEntries() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="text-slate-400 hover:text-rose-600"
-                        onClick={() => handleDelete(entry.id)}
+                        className="text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                        onClick={() => setEntryToDelete(entry.id)}
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -376,6 +420,29 @@ export default function ExternalEntries() {
           </Table>
         </div>
       </div>
+
+      <AlertDialog open={!!entryToDelete} onOpenChange={(open) => !open && setEntryToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir entrada?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta ação não pode ser desfeita. A entrada externa e a sua transação sincronizada no
+              fluxo de caixa serão permanentemente removidas.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-rose-600 hover:bg-rose-700"
+              onClick={() => {
+                if (entryToDelete) handleDelete(entryToDelete)
+              }}
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

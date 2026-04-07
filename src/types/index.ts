@@ -57,6 +57,7 @@ export interface Transaction {
   date: string // ISO date string
   method: string
   user_id: string
+  external_id?: string
   created?: string
   updated?: string
 }
@@ -91,6 +92,17 @@ export interface Forecast {
 }
 
 export interface ExternalEntry {
+  id: string
+  user_id: string
+  source: string
+  description: string
+  value: number
+  entry_date: string
+  created?: string
+  updated?: string
+}
+
+export interface ExternalExpense {
   id: string
   user_id: string
   source: string

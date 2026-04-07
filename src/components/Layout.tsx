@@ -1,6 +1,14 @@
 import { Outlet, Link, useLocation } from 'react-router-dom'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { LayoutDashboard, Settings, Search, LogOut, CreditCard, TrendingUp } from 'lucide-react'
+import {
+  LayoutDashboard,
+  Settings,
+  Search,
+  LogOut,
+  CreditCard,
+  TrendingUp,
+  Calendar,
+} from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/hooks/use-auth'
 import {
@@ -32,6 +40,7 @@ export default function Layout() {
                 { path: '/', label: 'Dashboard', icon: LayoutDashboard },
                 { path: '/cards', label: 'Cartões', icon: CreditCard },
                 { path: '/contas-a-receber', label: 'A Receber', icon: TrendingUp },
+                { path: '/previsao', label: 'Previsão', icon: Calendar },
                 { path: '/search', label: 'Busca Avançada', icon: Search },
                 { path: '/settings', label: 'Configurações', icon: Settings },
               ].map((item) => {
@@ -88,6 +97,7 @@ export default function Layout() {
             { path: '/', label: 'Dashboard', icon: LayoutDashboard },
             { path: '/cards', label: 'Cartões', icon: CreditCard },
             { path: '/contas-a-receber', label: 'A Receber', icon: TrendingUp },
+            { path: '/previsao', label: 'Previsão', icon: Calendar },
             { path: '/search', label: 'Busca Avançada', icon: Search },
             { path: '/settings', label: 'Configurações', icon: Settings },
           ].map((item) => {

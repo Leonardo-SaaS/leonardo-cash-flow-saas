@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-04-07T22:51:14.613Z",
+  "generatedAt": "2026-04-07T22:57:35.810Z",
   "collections": [
     {
       "name": "users",
@@ -478,6 +478,74 @@
         "CREATE INDEX idx_receivables_user ON receivables (user_id)",
         "CREATE INDEX idx_receivables_client ON receivables (client_id)"
       ]
+    },
+    {
+      "name": "forecasts",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != '' && user_id = @request.auth.id",
+        "view": "@request.auth.id != '' && user_id = @request.auth.id",
+        "create": "@request.auth.id != ''",
+        "update": "@request.auth.id != '' && user_id = @request.auth.id",
+        "delete": "@request.auth.id != '' && user_id = @request.auth.id"
+      },
+      "fields": [
+        {
+          "name": "user_id",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "users"
+        },
+        {
+          "name": "type",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["income", "expense"]
+        },
+        {
+          "name": "category_id",
+          "type": "relation",
+          "required": true,
+          "system": false,
+          "collectionRef": "categories"
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "forecast_date",
+          "type": "date",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "recurrence",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["única", "mensal", "trimestral", "anual"]
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": ["CREATE INDEX idx_forecasts_user_date ON forecasts (user_id, forecast_date)"]
     }
   ]
 }

@@ -73,6 +73,23 @@ export interface Client {
 
 export type ReceivableStatus = 'Pendente' | 'Pago'
 
+export type RecurrenceType = 'única' | 'mensal' | 'trimestral' | 'anual'
+
+export interface Forecast {
+  id: string
+  user_id: string
+  type: TransactionType
+  category_id: string
+  value: number
+  forecast_date: string
+  recurrence: RecurrenceType
+  created?: string
+  updated?: string
+  expand?: {
+    category_id: Category
+  }
+}
+
 export interface Receivable {
   id: string
   user_id: string

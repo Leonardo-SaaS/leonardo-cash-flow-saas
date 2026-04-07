@@ -9,6 +9,7 @@ import Settings from './pages/Settings'
 import Search from './pages/Search'
 import Cards from './pages/Cards'
 import Receivables from './pages/Receivables'
+import Forecast from './pages/Forecast'
 import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
 import ForgotPassword from './pages/auth/ForgotPassword'
@@ -37,6 +38,7 @@ const AppRoutes = () => (
       <Route path="/" element={<Index />} />
       <Route path="/cards" element={<Cards />} />
       <Route path="/contas-a-receber" element={<Receivables />} />
+      <Route path="/previsao" element={<Forecast />} />
       <Route path="/settings" element={<Settings />} />
       <Route path="/search" element={<Search />} />
     </Route>

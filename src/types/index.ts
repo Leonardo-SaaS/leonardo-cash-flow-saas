@@ -60,3 +60,31 @@ export interface Transaction {
   created?: string
   updated?: string
 }
+
+export interface Client {
+  id: string
+  user_id: string
+  name: string
+  email: string
+  phone: string
+  created?: string
+  updated?: string
+}
+
+export type ReceivableStatus = 'Pendente' | 'Pago'
+
+export interface Receivable {
+  id: string
+  user_id: string
+  client_id: string
+  description: string
+  original_value: number
+  interest_rate: number
+  due_date: string
+  status: ReceivableStatus
+  created?: string
+  updated?: string
+  expand?: {
+    client_id: Client
+  }
+}

@@ -1,12 +1,10 @@
-import { useCashFlow } from '@/contexts/CashFlowContext'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatCurrency } from '@/lib/formatters'
 import { ArrowDownCircle, ArrowUpCircle, Wallet } from 'lucide-react'
 import { useMemo } from 'react'
+import { Transaction } from '@/types'
 
-export function SummaryCards() {
-  const { transactions } = useCashFlow()
-
+export function SummaryCards({ transactions }: { transactions: Transaction[] }) {
   const { income, expense, balance } = useMemo(() => {
     return transactions.reduce(
       (acc, curr) => {
@@ -23,7 +21,7 @@ export function SummaryCards() {
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 animate-fade-in-up">
       <Card className="border-emerald-100 shadow-sm">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-sm font-medium text-slate-500">Total Entradas</CardTitle>
+          <CardTitle className="text-sm font-medium text-slate-500">Total de Entradas</CardTitle>
           <ArrowUpCircle className="h-5 w-5 text-emerald-600" />
         </CardHeader>
         <CardContent>
@@ -35,7 +33,7 @@ export function SummaryCards() {
 
       <Card className="border-rose-100 shadow-sm">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-sm font-medium text-slate-500">Total Saídas</CardTitle>
+          <CardTitle className="text-sm font-medium text-slate-500">Total de Saídas</CardTitle>
           <ArrowDownCircle className="h-5 w-5 text-rose-600" />
         </CardHeader>
         <CardContent>
@@ -47,7 +45,7 @@ export function SummaryCards() {
 
       <Card className="border-indigo-100 shadow-sm bg-indigo-50/30">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-sm font-medium text-slate-600">Saldo Atual</CardTitle>
+          <CardTitle className="text-sm font-medium text-slate-600">Saldo Líquido</CardTitle>
           <Wallet className="h-5 w-5 text-indigo-600" />
         </CardHeader>
         <CardContent>

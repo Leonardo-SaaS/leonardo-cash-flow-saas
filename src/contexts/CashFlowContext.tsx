@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react'
-import { Transaction, Category, TransactionType } from '@/types'
+import { Transaction, Category } from '@/types'
 
 const INITIAL_CATEGORIES: Category[] = [
   { id: '1', name: 'Venda a Crédito', type: 'income' },
@@ -10,6 +10,12 @@ const INITIAL_CATEGORIES: Category[] = [
   { id: '6', name: 'Aluguel', type: 'expense' },
   { id: '7', name: 'Energia Elétrica', type: 'expense' },
 ]
+
+const getMockDate = (daysAgo: number) => new Date(Date.now() - daysAgo * 86400000).toISOString()
+const getMockMonthDate = (monthOffset: number, day: number) => {
+  const d = new Date()
+  return new Date(d.getFullYear(), d.getMonth() - monthOffset, day).toISOString()
+}
 
 const INITIAL_TRANSACTIONS: Transaction[] = [
   {
@@ -25,7 +31,7 @@ const INITIAL_TRANSACTIONS: Transaction[] = [
     type: 'expense',
     categoryId: '6',
     amount: 1200.0,
-    date: new Date(Date.now() - 86400000).toISOString(),
+    date: getMockDate(1),
     method: 'Transferência',
   },
   {
@@ -33,8 +39,56 @@ const INITIAL_TRANSACTIONS: Transaction[] = [
     type: 'expense',
     categoryId: '7',
     amount: 185.5,
-    date: new Date(Date.now() - 172800000).toISOString(),
+    date: getMockDate(2),
     method: 'Débito',
+  },
+  {
+    id: 't4',
+    type: 'income',
+    categoryId: '4',
+    amount: 5000.0,
+    date: getMockMonthDate(0, 5),
+    method: 'Transferência',
+  },
+  {
+    id: 't5',
+    type: 'expense',
+    categoryId: '5',
+    amount: 95.0,
+    date: getMockMonthDate(0, 15),
+    method: 'Débito',
+  },
+  {
+    id: 't6',
+    type: 'income',
+    categoryId: '2',
+    amount: 800.0,
+    date: getMockMonthDate(1, 10),
+    method: 'Crédito',
+  },
+  {
+    id: 't7',
+    type: 'expense',
+    categoryId: '6',
+    amount: 1200.0,
+    date: getMockMonthDate(1, 25),
+    method: 'Dinheiro',
+  },
+  {
+    id: 't8',
+    type: 'income',
+    categoryId: '3',
+    amount: 2000.0,
+    date: new Date(new Date().getFullYear(), 1, 15).toISOString(),
+    method: 'Dinheiro',
+  },
+  {
+    id: 't9',
+    type: 'income',
+    categoryId: '1',
+    amount: 15000.0,
+    date: new Date(new Date().getFullYear() - 1, 5, 20).toISOString(),
+    method: 'Crédito',
   },
 ]
 

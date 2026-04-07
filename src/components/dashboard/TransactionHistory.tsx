@@ -10,12 +10,12 @@ import {
 } from '@/components/ui/table'
 import { formatCurrency } from '@/lib/formatters'
 import { format } from 'date-fns'
-import { ptBR } from 'date-fns/locale'
 import { cn } from '@/lib/utils'
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
+import { Transaction } from '@/types'
 
-export function TransactionHistory() {
-  const { transactions, categories } = useCashFlow()
+export function TransactionHistory({ transactions }: { transactions: Transaction[] }) {
+  const { categories } = useCashFlow()
 
   const getCategoryName = (id: string) => {
     return categories.find((c) => c.id === id)?.name || 'Desconhecida'
@@ -27,7 +27,7 @@ export function TransactionHistory() {
       style={{ animationDelay: '100ms' }}
     >
       <CardHeader>
-        <CardTitle className="text-xl font-semibold">Últimas Transações</CardTitle>
+        <CardTitle className="text-xl font-semibold">Transações</CardTitle>
       </CardHeader>
       <CardContent>
         {transactions.length === 0 ? (
@@ -35,15 +35,16 @@ export function TransactionHistory() {
             <div className="bg-slate-100 p-4 rounded-full mb-4">
               <ArrowDownRight className="w-8 h-8 text-slate-400" />
             </div>
-            <p className="text-lg font-medium">Nenhuma transação registrada</p>
-            <p className="text-sm">Seus lançamentos aparecerão aqui.</p>
+            <p className="text-lg font-medium">Nenhuma transação encontrada</p>
+            <p className="text-sm">Tente ajustar os filtros de período.</p>
           </div>
         ) : (
           <Table>
             <TableHeader>
               <TableRow className="bg-slate-50 hover:bg-slate-50">
-                <TableHead>Categoria</TableHead>
                 <TableHead>Data</TableHead>
+                <TableHead>Tipo</TableHead>
+                <TableHead>Categoria</TableHead>
                 <TableHead className="hidden sm:table-cell">Método</TableHead>
                 <TableHead className="text-right">Valor</TableHead>
               </TableRow>
@@ -51,26 +52,27 @@ export function TransactionHistory() {
             <TableBody>
               {transactions.map((t) => (
                 <TableRow key={t.id} className="group">
-                  <TableCell className="font-medium">
-                    <div className="flex items-center gap-2">
-                      <div
-                        className={cn(
-                          'p-1.5 rounded-md',
-                          t.type === 'income' ? 'bg-emerald-100' : 'bg-rose-100',
-                        )}
-                      >
-                        {t.type === 'income' ? (
-                          <ArrowUpRight className="w-4 h-4 text-emerald-600" />
-                        ) : (
-                          <ArrowDownRight className="w-4 h-4 text-rose-600" />
-                        )}
-                      </div>
-                      {getCategoryName(t.categoryId)}
-                    </div>
+                  <TableCell className="text-slate-500 whitespace-nowrap">
+                    {format(new Date(t.date), 'dd/MM/yyyy')}
                   </TableCell>
-                  <TableCell className="text-slate-500">
-                    {format(new Date(t.date), 'dd MMM, yyyy', { locale: ptBR })}
+                  <TableCell>
+                    <span
+                      className={cn(
+                        'px-2.5 py-1 rounded-full text-xs font-medium inline-flex items-center gap-1',
+                        t.type === 'income'
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : 'bg-rose-100 text-rose-700',
+                      )}
+                    >
+                      {t.type === 'income' ? (
+                        <ArrowUpRight className="w-3 h-3" />
+                      ) : (
+                        <ArrowDownRight className="w-3 h-3" />
+                      )}
+                      {t.type === 'income' ? 'Entrada' : 'Saída'}
+                    </span>
                   </TableCell>
+                  <TableCell className="font-medium">{getCategoryName(t.categoryId)}</TableCell>
                   <TableCell className="hidden sm:table-cell text-slate-500">{t.method}</TableCell>
                   <TableCell
                     className={cn(

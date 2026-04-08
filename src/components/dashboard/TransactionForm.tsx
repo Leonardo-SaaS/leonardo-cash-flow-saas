@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { CalendarIcon } from 'lucide-react'
+import { CalendarIcon, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { extractFieldErrors, getErrorMessage } from '@/lib/pocketbase/errors'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -23,17 +24,20 @@ import { formatCurrencyInput, parseCurrencyInput } from '@/lib/formatters'
 import { useToast } from '@/hooks/use-toast'
 import { NewCategoryDialog } from './NewCategoryDialog'
 import { useMethods } from '@/hooks/use-methods'
+import { useAuth } from '@/hooks/use-auth'
 
 export function TransactionForm() {
   const { categories, addTransaction } = useCashFlow()
   const { methods, loading: methodsLoading } = useMethods()
   const { toast } = useToast()
+  const { user } = useAuth()
 
   const [type, setType] = useState<TransactionType>('income')
   const [amountStr, setAmountStr] = useState('')
   const [categoryId, setCategoryId] = useState('')
   const [method, setMethod] = useState('')
-  const [date, setDate] = useState<Date>(new Date())
+  const [date, setDate] = useState<Date | undefined>(new Date())
+  const [isLoading, setIsLoading] = useState(false)
 
   const filteredCategories = categories.filter((c) => c.type === type)
 
@@ -43,12 +47,15 @@ export function TransactionForm() {
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
+  const isFormValid =
+    amountStr.trim() !== '' && categoryId !== '' && method !== '' && date !== undefined
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const amount = parseCurrencyInput(amountStr)
     setFieldErrors({})
 
-    if (!amount || !categoryId || !method || !date) {
+    if (!isFormValid) {
       toast({
         title: 'Campos incompletos',
         description: 'Por favor, preencha todos os campos.',
@@ -57,13 +64,21 @@ export function TransactionForm() {
       return
     }
 
+    if (amount <= 0) {
+      setFieldErrors({ amount: 'O valor deve ser maior que zero.' })
+      return
+    }
+
+    setIsLoading(true)
+
     try {
       await addTransaction({
+        user_id: user?.id,
         type,
         categoryId,
         amount,
         method,
-        date: date.toISOString(),
+        date: date!.toISOString(),
       } as any)
 
       toast({
@@ -76,16 +91,19 @@ export function TransactionForm() {
       setCategoryId('')
       setMethod('')
       setDate(new Date())
-    } catch (error: any) {
-      if (error.response?.data) {
-        const errors: Record<string, string> = {}
-        Object.entries(error.response.data).forEach(([key, val]: any) => {
-          errors[key] = val.message
-        })
-        setFieldErrors(errors)
+    } catch (error: unknown) {
+      const extractedErrors = extractFieldErrors(error)
+      if (Object.keys(extractedErrors).length > 0) {
+        setFieldErrors(extractedErrors)
       } else {
-        toast({ title: 'Erro ao salvar transação', variant: 'destructive' })
+        toast({
+          title: 'Erro ao salvar transação',
+          description: getErrorMessage(error) || 'Ocorreu um erro inesperado.',
+          variant: 'destructive',
+        })
       }
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -201,8 +219,19 @@ export function TransactionForm() {
 
           <div className="pt-4 flex flex-col sm:flex-row gap-3">
             <NewCategoryDialog />
-            <Button type="submit" className="w-full sm:flex-1 bg-indigo-600 hover:bg-indigo-700">
-              Registrar
+            <Button
+              type="submit"
+              className="w-full sm:flex-1 bg-indigo-600 hover:bg-indigo-700"
+              disabled={!isFormValid || isLoading}
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Registrando...
+                </>
+              ) : (
+                'Registrar'
+              )}
             </Button>
           </div>
         </form>

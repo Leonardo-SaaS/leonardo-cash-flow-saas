@@ -11,14 +11,24 @@ import {
   ChartLegend,
   ChartLegendContent,
 } from '@/components/ui/chart'
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from 'recharts'
+import {
+  ComposedChart,
+  Bar,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  ResponsiveContainer,
+} from 'recharts'
 import { generate12MonthProjection, isForecastInMonth } from '@/lib/forecast-utils'
 import { TrendingDown, TrendingUp, DollarSign } from 'lucide-react'
 import { isSameMonth, parseISO } from 'date-fns'
 
 const chartConfig = {
-  income: { label: 'Entradas (Previstas)', color: '#10b981' }, // emerald-500
-  expense: { label: 'Saídas (Previstas)', color: '#f43f5e' }, // rose-500
+  income: { label: 'Entradas (Manual)', color: '#10b981' },
+  expense: { label: 'Saídas (Manual)', color: '#f43f5e' },
+  suggestedIncome: { label: 'Entradas (IA)', color: '#059669' },
+  suggestedExpense: { label: 'Saídas (IA)', color: '#e11d48' },
 }
 
 export default function ForecastDashboard() {
@@ -41,7 +51,7 @@ export default function ForecastDashboard() {
   useRealtime('transactions', loadData)
 
   const { projection, cards } = useMemo(() => {
-    const proj = generate12MonthProjection(forecasts)
+    const proj = generate12MonthProjection(forecasts, transactions)
     const today = new Date()
 
     // Current Month Realized
@@ -143,7 +153,7 @@ export default function ForecastDashboard() {
         </CardHeader>
         <CardContent className="pl-0">
           <ChartContainer config={chartConfig} className="h-[350px] w-full">
-            <BarChart data={projection} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
+            <ComposedChart data={projection} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="month" tickLine={false} axisLine={false} />
               <YAxis
@@ -159,14 +169,32 @@ export default function ForecastDashboard() {
                 fill="var(--color-income)"
                 radius={[4, 4, 0, 0]}
                 name="Entradas"
+                opacity={0.8}
               />
               <Bar
                 dataKey="expense"
                 fill="var(--color-expense)"
                 radius={[4, 4, 0, 0]}
                 name="Saídas"
+                opacity={0.8}
               />
-            </BarChart>
+              <Line
+                type="monotone"
+                dataKey="suggestedIncome"
+                stroke="var(--color-suggestedIncome)"
+                strokeWidth={2}
+                dot={false}
+                name="Tendência Entradas (IA)"
+              />
+              <Line
+                type="monotone"
+                dataKey="suggestedExpense"
+                stroke="var(--color-suggestedExpense)"
+                strokeWidth={2}
+                dot={false}
+                name="Tendência Saídas (IA)"
+              />
+            </ComposedChart>
           </ChartContainer>
         </CardContent>
       </Card>

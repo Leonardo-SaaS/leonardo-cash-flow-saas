@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '@/hooks/use-auth'
-import { createForecast } from '@/services/forecasts'
+import { createForecast, suggestForecastValue } from '@/services/forecasts'
 import pb from '@/lib/pocketbase/client'
 import type { Category, TransactionType, RecurrenceType } from '@/types'
 import { Button } from '@/components/ui/button'
+import { Wand2, Loader2 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/hooks/use-toast'
@@ -27,12 +28,38 @@ export default function ForecastForm() {
   const [value, setValue] = useState('')
   const [date, setDate] = useState('')
   const [recurrence, setRecurrence] = useState<RecurrenceType>('mensal')
+  const [suggesting, setSuggesting] = useState(false)
 
   useEffect(() => {
     pb.collection('categories').getFullList<Category>().then(setCategories)
   }, [])
 
   const filteredCategories = categories.filter((c) => c.type === type)
+
+  const handleSuggest = async () => {
+    if (!categoryId || !date) {
+      toast({
+        title: 'Atenção',
+        description: 'Selecione uma categoria e data primeiro.',
+        variant: 'destructive',
+      })
+      return
+    }
+    setSuggesting(true)
+    try {
+      const val = await suggestForecastValue(categoryId, date, type)
+      setValue(val.toString())
+      toast({ title: 'Valor sugerido aplicado com base no histórico!' })
+    } catch (err: any) {
+      toast({
+        title: 'Não foi possível sugerir',
+        description: err.message || 'Dados insuficientes',
+        variant: 'destructive',
+      })
+    } finally {
+      setSuggesting(false)
+    }
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -104,7 +131,25 @@ export default function ForecastForm() {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Valor (R$)</Label>
+              <div className="flex items-center justify-between h-5">
+                <Label>Valor (R$)</Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-6 px-2 text-indigo-600 hover:text-indigo-700 -mr-2"
+                  onClick={handleSuggest}
+                  disabled={!categoryId || !date || suggesting}
+                  title="Sugerir baseado no histórico"
+                >
+                  {suggesting ? (
+                    <Loader2 className="h-3 w-3 animate-spin mr-1" />
+                  ) : (
+                    <Wand2 className="h-3 w-3 mr-1" />
+                  )}
+                  <span className="text-xs">Sugerir IA</span>
+                </Button>
+              </div>
               <Input
                 type="number"
                 step="0.01"
@@ -115,7 +160,9 @@ export default function ForecastForm() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Data de Início</Label>
+              <div className="flex items-center h-5">
+                <Label>Data de Início</Label>
+              </div>
               <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
             </div>
           </div>

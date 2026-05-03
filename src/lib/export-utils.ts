@@ -1,31 +1,17 @@
-import { format, parseISO } from 'date-fns'
+export const downloadCSV = (filename: string, rows: any[][]) => {
+  const csvContent = rows
+    .map((row) =>
+      row
+        .map((cell) => {
+          const cellStr = cell !== null && cell !== undefined ? String(cell) : ''
+          return `"${cellStr.replace(/"/g, '""')}"`
+        })
+        .join(';'),
+    )
+    .join('\n')
 
-export const generateExcelXML = (sheets: { name: string; data: any[][] }[]) => {
-  let xml = `<?xml version="1.0"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"\n xmlns:o="urn:schemas-microsoft-com:office:office"\n xmlns:x="urn:schemas-microsoft-com:office:excel"\n xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"\n xmlns:html="http://www.w3.org/TR/REC-html40">`
-
-  sheets.forEach((sheet) => {
-    xml += `\n <Worksheet ss:Name="${sheet.name}">\n  <Table>`
-    sheet.data.forEach((row) => {
-      xml += `\n   <Row>`
-      row.forEach((cell) => {
-        const value =
-          cell !== null && cell !== undefined
-            ? String(cell).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-            : ''
-        const type = typeof cell === 'number' ? 'Number' : 'String'
-        xml += `\n    <Cell><Data ss:Type="${type}">${value}</Data></Cell>`
-      })
-      xml += `\n   </Row>`
-    })
-    xml += `\n  </Table>\n </Worksheet>`
-  })
-
-  xml += `\n</Workbook>`
-  return xml
-}
-
-export const downloadExcel = (xml: string, filename: string) => {
-  const blob = new Blob([xml], { type: 'application/vnd.ms-excel' })
+  // Add BOM for Excel UTF-8 compatibility
+  const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
@@ -34,70 +20,4 @@ export const downloadExcel = (xml: string, filename: string) => {
   a.click()
   document.body.removeChild(a)
   URL.revokeObjectURL(url)
-}
-
-export const buildExcelSheets = (
-  filteredTransactions: any[],
-  _filteredCardTx: any[],
-  filteredReceivables: any[],
-  filteredExternalEntries: any[],
-  filteredForecasts: any[],
-) => {
-  return [
-    {
-      name: 'Transações',
-      data: [
-        ['ID', 'Data', 'Tipo', 'Categoria', 'Valor', 'Método'],
-        ...filteredTransactions.map((t) => [
-          t.id,
-          format(parseISO(t.date), 'dd/MM/yyyy'),
-          t.type === 'income' ? 'Entrada' : 'Saída',
-          t.expand?.categoryId?.name || 'Sem Categoria',
-          t.amount,
-          t.method,
-        ]),
-      ],
-    },
-    {
-      name: 'Contas a Receber',
-      data: [
-        ['ID', 'Vencimento', 'Cliente', 'Descrição', 'Valor', 'Status'],
-        ...filteredReceivables.map((r) => [
-          r.id,
-          format(parseISO(r.due_date), 'dd/MM/yyyy'),
-          r.expand?.client_id?.name || 'Desconhecido',
-          r.description,
-          r.original_value,
-          r.status,
-        ]),
-      ],
-    },
-    {
-      name: 'Poupança',
-      data: [
-        ['ID', 'Data', 'Origem', 'Descrição', 'Valor'],
-        ...filteredExternalEntries.map((e) => [
-          e.id,
-          format(parseISO(e.entry_date), 'dd/MM/yyyy'),
-          e.source,
-          e.description,
-          e.value,
-        ]),
-      ],
-    },
-    {
-      name: 'Previsões',
-      data: [
-        ['ID', 'Data', 'Tipo', 'Categoria', 'Valor', 'Recorrência'],
-        ...filteredForecasts.map((f) => [
-          f.id,
-          format(parseISO(f.forecast_date), 'dd/MM/yyyy'),
-          f.type === 'income' ? 'Entrada' : 'Saída',
-          f.expand?.category_id?.name || 'Sem Categoria',
-          f.value,
-          f.recurrence,
-        ]),
-      ],
-    },
-  ]
 }

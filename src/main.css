@@ -288,3 +288,88 @@
     animation: spotlight 2s ease forwards;
   }
 }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 1.5cm;
+  }
+
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    background-color: white !important;
+    color: black !important;
+  }
+
+  .no-print,
+  [data-sidebar='sidebar'],
+  [data-sidebar='header'],
+  [data-sidebar='footer'],
+  header {
+    display: none !important;
+  }
+
+  main,
+  [data-sidebar='content'],
+  [data-sidebar='inset'],
+  #root {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .print\:hidden {
+    display: none !important;
+  }
+
+  .print\:block {
+    display: block !important;
+  }
+
+  .print\:break-inside-avoid {
+    break-inside: avoid !important;
+  }
+
+  .print\:shadow-none {
+    box-shadow: none !important;
+  }
+
+  .print\:border-slate-200 {
+    border-color: #e2e8f0 !important;
+    border-width: 1px !important;
+    border-style: solid !important;
+  }
+
+  .print\:border-none {
+    border: none !important;
+  }
+
+  .print\:bg-emerald-500 {
+    background-color: #10b981 !important;
+  }
+
+  .print\:bg-rose-500 {
+    background-color: #f43f5e !important;
+  }
+
+  .print\:text-white {
+    color: white !important;
+  }
+
+  .print\:text-emerald-600 {
+    color: #059669 !important;
+  }
+
+  .print\:text-rose-600 {
+    color: #e11d48 !important;
+  }
+}

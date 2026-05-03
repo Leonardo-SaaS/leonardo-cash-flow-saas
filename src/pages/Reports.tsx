@@ -36,11 +36,6 @@ import {
   ChartLegendContent,
 } from '@/components/ui/chart'
 import { getTransactions } from '@/services/transactions'
-import { getCards } from '@/services/cards'
-import { getCardTransactions } from '@/services/card_transactions'
-import { getReceivables } from '@/services/receivables'
-import { getForecasts } from '@/services/forecasts'
-import { getExternalEntries } from '@/services/external_entries'
 import { useRealtime } from '@/hooks/use-realtime'
 import {
   TrendingUp,
@@ -54,8 +49,9 @@ import {
 } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useReportsData, getPeriodDates, type Transaction } from '@/hooks/use-reports-data'
-import { isWithinInterval, parseISO } from 'date-fns'
-import { buildExcelSheets, generateExcelXML, downloadExcel } from '@/lib/export-utils'
+import { parseISO, format } from 'date-fns'
+import { downloadCSV } from '@/lib/export-utils'
+import { Badge } from '@/components/ui/badge'
 
 export default function Reports() {
   const [transactions, setTransactions] = useState<Transaction[]>([])
@@ -81,10 +77,13 @@ export default function Reports() {
   useRealtime('transactions', () => loadData())
   useRealtime('categories', () => loadData())
 
-  const { summary, incomeDistribution, expenseDistribution, last12MonthsData } = useReportsData(
-    transactions,
-    period,
-  )
+  const {
+    summary,
+    incomeDistribution,
+    expenseDistribution,
+    last12MonthsData,
+    periodFilteredTransactions,
+  } = useReportsData(transactions, period)
 
   const formatCurrency = (val: number) =>
     new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val)
@@ -97,35 +96,21 @@ export default function Reports() {
     }, 500)
   }
 
-  const handleExportExcel = async () => {
+  const handleExportExcel = () => {
     setIsExportingExcel(true)
     try {
-      const [cards, cardTx, receivables, forecasts, externalEntries] = await Promise.all([
-        getCards(),
-        getCardTransactions(),
-        getReceivables(),
-        getForecasts(),
-        getExternalEntries(),
-      ])
-
-      const { start, end } = getPeriodDates(period)
-
-      const filterByDate = (items: any[], dateField: string) =>
-        items.filter((item) => isWithinInterval(parseISO(item[dateField]), { start, end }))
-
-      const filteredTransactions = transactions.filter((t) =>
-        isWithinInterval(parseISO(t.date), { start, end }),
-      )
-      const sheets = buildExcelSheets(
-        filteredTransactions,
-        filterByDate(cardTx, 'transaction_date'),
-        filterByDate(receivables, 'due_date'),
-        filterByDate(externalEntries, 'entry_date'),
-        filterByDate(forecasts, 'forecast_date'),
-      )
-
-      const xml = generateExcelXML(sheets)
-      downloadExcel(xml, `relatorio-${period}.xls`)
+      const rows = [
+        ['Data', 'Categoria', 'Descrição', 'Tipo', 'Método de Pagamento', 'Valor'],
+        ...periodFilteredTransactions.map((t) => [
+          format(parseISO(t.date), 'dd/MM/yyyy'),
+          t.expand?.categoryId?.name || 'Sem Categoria',
+          '-',
+          t.type === 'income' ? 'Entrada' : 'Saída',
+          t.method,
+          t.amount.toFixed(2).replace('.', ','),
+        ]),
+      ]
+      downloadCSV(`relatorio-${period}.csv`, rows)
     } catch (error) {
       console.error('Error exporting Excel', error)
     } finally {
@@ -462,6 +447,63 @@ export default function Reports() {
             </CardContent>
           </Card>
         </div>
+      </div>
+
+      <div className="mt-8 pt-6 border-t border-slate-200 print:mt-8 print:pt-0 print:border-none print:break-inside-avoid">
+        <h3 className="text-lg font-semibold mb-4 text-slate-900">Transações do Período</h3>
+        <Card className="print:shadow-none print:border-slate-200">
+          <CardContent className="p-0 print:p-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="pl-4">Data</TableHead>
+                  <TableHead>Categoria</TableHead>
+                  <TableHead>Descrição</TableHead>
+                  <TableHead>Tipo</TableHead>
+                  <TableHead>Método</TableHead>
+                  <TableHead className="text-right pr-4">Valor</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {periodFilteredTransactions.length > 0 ? (
+                  periodFilteredTransactions.map((t) => (
+                    <TableRow key={t.id} className="print:break-inside-avoid">
+                      <TableCell className="pl-4">
+                        {format(parseISO(t.date), 'dd/MM/yyyy')}
+                      </TableCell>
+                      <TableCell>{t.expand?.categoryId?.name || '-'}</TableCell>
+                      <TableCell>-</TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={t.type === 'income' ? 'default' : 'destructive'}
+                          className={
+                            t.type === 'income'
+                              ? 'bg-emerald-500 print:bg-emerald-500 print:text-white'
+                              : 'print:bg-rose-500 print:text-white'
+                          }
+                        >
+                          {t.type === 'income' ? 'Entrada' : 'Saída'}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>{t.method}</TableCell>
+                      <TableCell
+                        className={`text-right font-medium pr-4 ${t.type === 'income' ? 'text-emerald-600 print:text-emerald-600' : 'text-rose-600 print:text-rose-600'}`}
+                      >
+                        {formatCurrency(t.amount)}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-center text-slate-500 h-12">
+                      Nenhuma transação no período
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
       </div>
     </div>
   )

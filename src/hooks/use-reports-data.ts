@@ -105,5 +105,11 @@ export function useReportsData(transactions: Transaction[], period: 'month' | 'q
     return months
   }, [transactions])
 
-  return { summary, incomeDistribution, expenseDistribution, last12MonthsData }
+  return {
+    summary,
+    incomeDistribution,
+    expenseDistribution,
+    last12MonthsData,
+    periodFilteredTransactions,
+  }
 }

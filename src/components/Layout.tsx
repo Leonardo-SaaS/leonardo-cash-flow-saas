@@ -5,7 +5,6 @@ import {
   Settings,
   Search,
   LogOut,
-  CreditCard,
   TrendingUp,
   TrendingDown,
   Calendar,
@@ -41,7 +40,6 @@ export default function Layout() {
             <nav className="hidden md:flex ml-8 gap-1">
               {[
                 { path: '/', label: 'Dashboard', icon: LayoutDashboard },
-                { path: '/cards', label: 'Cartões', icon: CreditCard },
                 { path: '/contas-a-receber', label: 'A Receber', icon: TrendingUp },
                 { path: '/external-entries', label: 'Entradas Ext.', icon: BriefcaseBusiness },
                 { path: '/external-expenses', label: 'Saídas Ext.', icon: TrendingDown },
@@ -101,7 +99,6 @@ export default function Layout() {
         <div className="md:hidden border-t bg-slate-50 px-4 py-2 flex overflow-x-auto gap-2 scrollbar-none">
           {[
             { path: '/', label: 'Dashboard', icon: LayoutDashboard },
-            { path: '/cards', label: 'Cartões', icon: CreditCard },
             { path: '/contas-a-receber', label: 'A Receber', icon: TrendingUp },
             { path: '/external-entries', label: 'Entradas Ext.', icon: BriefcaseBusiness },
             { path: '/external-expenses', label: 'Saídas Ext.', icon: TrendingDown },

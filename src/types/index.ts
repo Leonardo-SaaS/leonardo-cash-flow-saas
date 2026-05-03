@@ -22,34 +22,6 @@ export interface Category {
   updated?: string
 }
 
-export type CardType = 'debit' | 'credit'
-
-export interface Card {
-  id: string
-  name: string
-  bank: string
-  tax_percentage: number
-  type: CardType
-  user_id: string
-  created?: string
-  updated?: string
-}
-
-export interface CardTransaction {
-  id: string
-  user_id: string
-  card_id: string
-  gross_value: number
-  tax_percentage: number
-  net_value: number
-  transaction_date: string
-  created?: string
-  updated?: string
-  expand?: {
-    card_id: Card
-  }
-}
-
 export interface Transaction {
   id: string
   type: TransactionType

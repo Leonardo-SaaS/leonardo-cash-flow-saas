@@ -38,7 +38,7 @@ export const downloadExcel = (xml: string, filename: string) => {
 
 export const buildExcelSheets = (
   filteredTransactions: any[],
-  filteredCardTx: any[],
+  _filteredCardTx: any[],
   filteredReceivables: any[],
   filteredExternalEntries: any[],
   filteredForecasts: any[],
@@ -55,20 +55,6 @@ export const buildExcelSheets = (
           t.expand?.categoryId?.name || 'Sem Categoria',
           t.amount,
           t.method,
-        ]),
-      ],
-    },
-    {
-      name: 'Cartões',
-      data: [
-        ['ID', 'Data', 'Cartão', 'Valor Bruto', 'Taxa (%)', 'Valor Líquido'],
-        ...filteredCardTx.map((t) => [
-          t.id,
-          format(parseISO(t.transaction_date), 'dd/MM/yyyy'),
-          t.expand?.card_id?.name || 'Desconhecido',
-          t.gross_value,
-          t.tax_percentage,
-          t.net_value,
         ]),
       ],
     },

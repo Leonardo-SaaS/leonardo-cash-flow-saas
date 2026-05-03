@@ -7,7 +7,6 @@ import NotFound from './pages/NotFound'
 import Layout from './components/Layout'
 import Settings from './pages/Settings'
 import Search from './pages/Search'
-import Cards from './pages/Cards'
 import Receivables from './pages/Receivables'
 import Forecast from './pages/Forecast'
 import ExternalEntries from './pages/ExternalEntries'
@@ -39,7 +38,6 @@ const AppRoutes = () => (
       }
     >
       <Route path="/" element={<Index />} />
-      <Route path="/cards" element={<Cards />} />
       <Route path="/contas-a-receber" element={<Receivables />} />
       <Route path="/previsao" element={<Forecast />} />
       <Route path="/external-entries" element={<ExternalEntries />} />

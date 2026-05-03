@@ -21,18 +21,34 @@ export type Transaction = {
   expand?: { categoryId?: { name: string; color: string } }
 }
 
-export function getPeriodDates(period: 'month' | 'quarter' | 'year') {
+export function getPeriodDates(
+  period: 'month' | 'quarter' | 'year' | 'custom',
+  customStart?: Date,
+  customEnd?: Date,
+) {
   const now = new Date()
   if (period === 'month') return { start: startOfMonth(now), end: endOfMonth(now) }
   if (period === 'quarter') return { start: startOfQuarter(now), end: endOfQuarter(now) }
-  return { start: startOfYear(now), end: endOfYear(now) }
+  if (period === 'year') return { start: startOfYear(now), end: endOfYear(now) }
+  return { start: customStart || now, end: customEnd || now }
 }
 
-export function useReportsData(transactions: Transaction[], period: 'month' | 'quarter' | 'year') {
+export function useReportsData(
+  transactions: Transaction[],
+  period: 'month' | 'quarter' | 'year' | 'custom',
+  customStart?: Date,
+  customEnd?: Date,
+) {
   const periodFilteredTransactions = useMemo(() => {
-    const { start, end } = getPeriodDates(period)
-    return transactions.filter((t) => isWithinInterval(parseISO(t.date), { start, end }))
-  }, [transactions, period])
+    const { start, end } = getPeriodDates(period, customStart, customEnd)
+    // Add time to end date to include the whole day
+    const endOfDay = new Date(end)
+    endOfDay.setHours(23, 59, 59, 999)
+    return transactions.filter((t) => {
+      const d = parseISO(t.date)
+      return d >= start && d <= endOfDay
+    })
+  }, [transactions, period, customStart, customEnd])
 
   const summary = useMemo(() => {
     let income = 0,

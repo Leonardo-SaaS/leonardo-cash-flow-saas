@@ -14,7 +14,7 @@ const generateId = () => Math.random().toString(36).substring(2, 15)
 export const mockCategories: Category[] = [
   {
     id: 'c1',
-    name: 'Salário',
+    name: 'Salary',
     type: 'income',
     color: '#10b981',
     is_custom: false,
@@ -23,7 +23,7 @@ export const mockCategories: Category[] = [
   } as Category,
   {
     id: 'c2',
-    name: 'Vendas',
+    name: 'Sales',
     type: 'income',
     color: '#3b82f6',
     is_custom: false,
@@ -32,7 +32,7 @@ export const mockCategories: Category[] = [
   } as Category,
   {
     id: 'c3',
-    name: 'Alimentação',
+    name: 'Food & Dining',
     type: 'expense',
     color: '#ef4444',
     is_custom: false,
@@ -41,7 +41,7 @@ export const mockCategories: Category[] = [
   } as Category,
   {
     id: 'c4',
-    name: 'Transporte',
+    name: 'Transportation',
     type: 'expense',
     color: '#f59e0b',
     is_custom: false,
@@ -50,7 +50,7 @@ export const mockCategories: Category[] = [
   } as Category,
   {
     id: 'c5',
-    name: 'Lazer',
+    name: 'Entertainment',
     type: 'expense',
     color: '#8b5cf6',
     is_custom: true,
@@ -59,7 +59,7 @@ export const mockCategories: Category[] = [
   } as Category,
   {
     id: 'c6',
-    name: 'Educação',
+    name: 'Education',
     type: 'expense',
     color: '#6366f1',
     is_custom: true,
@@ -72,7 +72,7 @@ export const mockClients: Client[] = [
   {
     id: 'cl1',
     name: 'Acme Corp',
-    email: 'contato@acme.com',
+    email: 'contact@acme.com',
     phone: '11999999999',
     created: new Date().toISOString(),
     updated: new Date().toISOString(),
@@ -80,7 +80,7 @@ export const mockClients: Client[] = [
   {
     id: 'cl2',
     name: 'Globex',
-    email: 'contato@globex.com',
+    email: 'contact@globex.com',
     phone: '11888888888',
     created: new Date().toISOString(),
     updated: new Date().toISOString(),
@@ -88,7 +88,7 @@ export const mockClients: Client[] = [
   {
     id: 'cl3',
     name: 'Initech',
-    email: 'contato@initech.com',
+    email: 'contact@initech.com',
     phone: '11777777777',
     created: new Date().toISOString(),
     updated: new Date().toISOString(),
@@ -98,7 +98,7 @@ export const mockClients: Client[] = [
 export const mockMethods: Method[] = [
   {
     id: 'm1',
-    name: 'Pix',
+    name: 'Instant Transfer (Pix)',
     color: '#06b6d4',
     type: 'both',
     is_custom: false,
@@ -107,7 +107,7 @@ export const mockMethods: Method[] = [
   } as Method,
   {
     id: 'm2',
-    name: 'Cartão de Crédito',
+    name: 'Credit Card',
     color: '#a855f7',
     type: 'expense',
     is_custom: false,
@@ -116,7 +116,7 @@ export const mockMethods: Method[] = [
   } as Method,
   {
     id: 'm3',
-    name: 'Boleto',
+    name: 'Bank Slip',
     color: '#f97316',
     type: 'income',
     is_custom: false,
@@ -129,22 +129,22 @@ export const mockReceivables: Receivable[] = [
   {
     id: 'r1',
     client_id: 'cl1',
-    description: 'Serviço de Consultoria',
+    description: 'Consulting Service',
     original_value: 5000,
     interest_rate: 2,
     due_date: new Date(Date.now() + 86400000 * 5).toISOString(),
-    status: 'Pendente',
+    status: 'Pending',
     created: new Date().toISOString(),
     updated: new Date().toISOString(),
   } as Receivable,
   {
     id: 'r2',
     client_id: 'cl2',
-    description: 'Manutenção de Software',
+    description: 'Software Maintenance',
     original_value: 2000,
     interest_rate: 1.5,
     due_date: new Date(Date.now() + 86400000 * 10).toISOString(),
-    status: 'Pendente',
+    status: 'Pending',
     created: new Date().toISOString(),
     updated: new Date().toISOString(),
   } as Receivable,

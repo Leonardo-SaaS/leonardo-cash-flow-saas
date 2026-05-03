@@ -7,7 +7,8 @@ onRecordAfterCreateSuccess((e) => {
     { name: 'Credit Card', color: '#3b82f6' },
     { name: 'Debit Card', color: '#06b6d4' },
     { name: 'Bank Transfer', color: '#14b8a6' },
-    { name: 'Invoice', color: '#f59e0b' },
+    { name: 'Bank Slip', color: '#f59e0b' },
+    { name: 'Instant Transfer (Pix)', color: '#10b981' },
   ]
 
   for (const m of defaultMethods) {

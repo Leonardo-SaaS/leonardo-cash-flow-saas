@@ -15,6 +15,24 @@ export default function Layout() {
   const location = useLocation()
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+      <div className="bg-amber-100 text-amber-800 px-4 py-2 text-sm text-center font-medium flex items-center justify-center gap-2">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        Modo Demo: Os dados são locais e não serão salvos. Serão perdidos ao recarregar a página.
+      </div>
       <header className="sticky top-0 z-20 bg-white border-b shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">

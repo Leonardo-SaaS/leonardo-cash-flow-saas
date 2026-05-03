@@ -1,18 +1,20 @@
-import pb from '@/lib/pocketbase/client'
 import { Category } from '@/types'
+import { stores } from '@/lib/mock-store'
 
 export const getCategories = async () => {
-  return pb.collection('categories').getFullList<Category>({ sort: 'created' })
+  return stores.categories
+    .getAll()
+    .sort((a, b) => new Date(a.created).getTime() - new Date(b.created).getTime())
 }
 
 export const createCategory = async (data: Partial<Category>) => {
-  return pb.collection('categories').create<Category>(data)
+  return stores.categories.create(data)
 }
 
 export const updateCategory = async (id: string, data: Partial<Category>) => {
-  return pb.collection('categories').update<Category>(id, data)
+  return stores.categories.update(id, data)
 }
 
 export const deleteCategory = async (id: string) => {
-  return pb.collection('categories').delete(id)
+  return stores.categories.delete(id)
 }

@@ -1,6 +1,10 @@
-import pb from '@/lib/pocketbase/client'
 import { Client } from '@/types'
+import { stores } from '@/lib/mock-store'
 
-export const getClients = () => pb.collection('clients').getFullList<Client>({ sort: 'name' })
+export const getClients = async () => {
+  return stores.clients.getAll().sort((a, b) => a.name.localeCompare(b.name))
+}
 
-export const createClient = (data: Partial<Client>) => pb.collection('clients').create<Client>(data)
+export const createClient = async (data: Partial<Client>) => {
+  return stores.clients.create(data)
+}

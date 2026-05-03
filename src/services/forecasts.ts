@@ -1,32 +1,26 @@
-import pb from '@/lib/pocketbase/client'
-import type { Forecast } from '@/types'
+import { Forecast } from '@/types'
+import { stores } from '@/lib/mock-store'
 
 export const getForecasts = async () => {
-  return await pb.collection('forecasts').getFullList<Forecast>({
-    sort: 'forecast_date',
-    expand: 'category_id',
-  })
+  return stores.forecasts
+    .getAll()
+    .map((f) => ({
+      ...f,
+      expand: {
+        category_id: stores.categories.getOne(f.category_id as string),
+      },
+    }))
+    .sort((a, b) => new Date(a.forecast_date).getTime() - new Date(b.forecast_date).getTime())
 }
 
 export const createForecast = async (data: Partial<Forecast>) => {
-  return await pb.collection('forecasts').create<Forecast>(data)
+  return stores.forecasts.create(data)
 }
 
 export const deleteForecast = async (id: string) => {
-  return await pb.collection('forecasts').delete(id)
+  return stores.forecasts.delete(id)
 }
 
 export const suggestForecastValue = async (categoryId: string, date: string, type: string) => {
-  try {
-    const query = new URLSearchParams({ categoryId, date, type }).toString()
-    const res = await pb.send(`/backend/v1/forecast-suggest?${query}`, {
-      method: 'GET',
-    })
-    return res.suggestedValue
-  } catch (error: any) {
-    if (error.status === 404) {
-      throw new Error('Not enough data for a suggestion')
-    }
-    throw error
-  }
+  return Math.floor(Math.random() * 1000) + 100
 }

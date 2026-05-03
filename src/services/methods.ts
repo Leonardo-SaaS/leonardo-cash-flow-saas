@@ -1,11 +1,18 @@
-import pb from '@/lib/pocketbase/client'
 import { Method } from '@/types'
+import { stores } from '@/lib/mock-store'
 
-export const getMethods = () => pb.collection('methods').getFullList<Method>({ sort: 'name' })
+export const getMethods = async () => {
+  return stores.methods.getAll().sort((a, b) => a.name.localeCompare(b.name))
+}
 
-export const createMethod = (data: Partial<Method>) => pb.collection('methods').create<Method>(data)
+export const createMethod = async (data: Partial<Method>) => {
+  return stores.methods.create(data)
+}
 
-export const updateMethod = (id: string, data: Partial<Method>) =>
-  pb.collection('methods').update<Method>(id, data)
+export const updateMethod = async (id: string, data: Partial<Method>) => {
+  return stores.methods.update(id, data)
+}
 
-export const deleteMethod = (id: string) => pb.collection('methods').delete(id)
+export const deleteMethod = async (id: string) => {
+  return stores.methods.delete(id)
+}

@@ -1,9 +1,15 @@
-import pb from '@/lib/pocketbase/client'
+import { stores } from '@/lib/mock-store'
 
-export const getTransactions = () =>
-  pb.collection('transactions').getFullList({
-    expand: 'categoryId',
-    sort: '-date',
-  })
+export const getTransactions = async () => {
+  return stores.transactions
+    .getAll()
+    .map((t) => ({
+      ...t,
+      expand: {
+        categoryId: stores.categories.getOne(t.categoryId as string),
+      },
+    }))
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+}
 
-export const createTransaction = (data: any) => pb.collection('transactions').create(data)
+export const createTransaction = async (data: any) => stores.transactions.create(data)

@@ -1,18 +1,18 @@
-import pb from '@/lib/pocketbase/client'
 import { ExternalExpense } from '@/types'
+import { stores } from '@/lib/mock-store'
 
 export const getExternalExpenses = async (): Promise<ExternalExpense[]> => {
-  return await pb.collection('external_expenses').getFullList({
-    sort: '-entry_date',
-  })
+  return stores.external_expenses
+    .getAll()
+    .sort((a, b) => new Date(b.entry_date).getTime() - new Date(a.entry_date).getTime())
 }
 
 export const createExternalExpense = async (
   data: Partial<ExternalExpense>,
 ): Promise<ExternalExpense> => {
-  return await pb.collection('external_expenses').create(data)
+  return stores.external_expenses.create(data as any)
 }
 
 export const deleteExternalExpense = async (id: string): Promise<void> => {
-  await pb.collection('external_expenses').delete(id)
+  stores.external_expenses.delete(id)
 }

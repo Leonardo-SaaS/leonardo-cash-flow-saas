@@ -59,8 +59,20 @@ migrate(
     for (const c of categories) {
       const name = c.getString('name').toLowerCase()
       if (categoryDict[name]) {
-        c.set('name', categoryDict[name])
-        app.saveNoValidate(c)
+        const newName = categoryDict[name]
+        const userId = c.getString('user_id')
+
+        const existing = app.findRecordsByFilter(
+          'categories',
+          `name='${newName}' && user_id='${userId}'`,
+          '',
+          1,
+          0,
+        )
+        if (existing.length === 0) {
+          c.set('name', newName)
+          app.saveNoValidate(c)
+        }
       }
     }
 
@@ -77,8 +89,20 @@ migrate(
     for (const m of methods) {
       const name = m.getString('name').toLowerCase()
       if (methodDict[name]) {
-        m.set('name', methodDict[name])
-        app.saveNoValidate(m)
+        const newName = methodDict[name]
+        const userId = m.getString('user_id')
+
+        const existing = app.findRecordsByFilter(
+          'methods',
+          `name='${newName}' && user_id='${userId}'`,
+          '',
+          1,
+          0,
+        )
+        if (existing.length === 0) {
+          m.set('name', newName)
+          app.saveNoValidate(m)
+        }
       }
     }
   },

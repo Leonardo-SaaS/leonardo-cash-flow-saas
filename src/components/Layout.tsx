@@ -31,7 +31,7 @@ export default function Layout() {
           <line x1="12" y1="8" x2="12" y2="12" />
           <line x1="12" y1="16" x2="12.01" y2="16" />
         </svg>
-        Modo Demo: Os dados são locais e não serão salvos. Serão perdidos ao recarregar a página.
+        Demo Mode: Data is local and will not be saved. It will be lost upon reloading the page.
       </div>
       <header className="sticky top-0 z-20 bg-white border-b shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -40,21 +40,19 @@ export default function Layout() {
               <div className="bg-indigo-600 p-2 rounded-xl shadow-inner">
                 <LayoutDashboard className="h-5 w-5 text-white" />
               </div>
-              <h1 className="text-xl font-bold text-slate-900 hidden sm:block">
-                Gestor Financeiro
-              </h1>
-              <h1 className="text-xl font-bold text-slate-900 sm:hidden">GF</h1>
+              <h1 className="text-xl font-bold text-slate-900 hidden sm:block">Finance Manager</h1>
+              <h1 className="text-xl font-bold text-slate-900 sm:hidden">FM</h1>
             </Link>
             <nav className="hidden md:flex ml-8 gap-1">
               {[
                 { path: '/', label: 'Dashboard', icon: LayoutDashboard },
-                { path: '/contas-a-receber', label: 'A Receber', icon: TrendingUp },
-                { path: '/external-entries', label: 'Entradas Ext.', icon: BriefcaseBusiness },
-                { path: '/external-expenses', label: 'Saídas Ext.', icon: TrendingDown },
-                { path: '/previsao', label: 'Previsão', icon: Calendar },
-                { path: '/reports', label: 'Relatórios', icon: PieChartIcon },
-                { path: '/search', label: 'Busca Avançada', icon: Search },
-                { path: '/settings', label: 'Configurações', icon: Settings },
+                { path: '/receivables', label: 'Receivables', icon: TrendingUp },
+                { path: '/external-entries', label: 'Ext. Entries', icon: BriefcaseBusiness },
+                { path: '/external-expenses', label: 'Ext. Expenses', icon: TrendingDown },
+                { path: '/forecast', label: 'Forecast', icon: Calendar },
+                { path: '/reports', label: 'Reports', icon: PieChartIcon },
+                { path: '/search', label: 'Search', icon: Search },
+                { path: '/categories-methods', label: 'Categories & Methods', icon: Settings },
               ].map((item) => {
                 const Icon = item.icon
                 const isActive = location.pathname === item.path
@@ -81,13 +79,13 @@ export default function Layout() {
         <div className="md:hidden border-t bg-slate-50 px-4 py-2 flex overflow-x-auto gap-2 scrollbar-none">
           {[
             { path: '/', label: 'Dashboard', icon: LayoutDashboard },
-            { path: '/contas-a-receber', label: 'A Receber', icon: TrendingUp },
-            { path: '/external-entries', label: 'Entradas Ext.', icon: BriefcaseBusiness },
-            { path: '/external-expenses', label: 'Saídas Ext.', icon: TrendingDown },
-            { path: '/previsao', label: 'Previsão', icon: Calendar },
-            { path: '/reports', label: 'Relatórios', icon: PieChartIcon },
-            { path: '/search', label: 'Busca Avançada', icon: Search },
-            { path: '/settings', label: 'Configurações', icon: Settings },
+            { path: '/receivables', label: 'Receivables', icon: TrendingUp },
+            { path: '/external-entries', label: 'Ext. Entries', icon: BriefcaseBusiness },
+            { path: '/external-expenses', label: 'Ext. Expenses', icon: TrendingDown },
+            { path: '/forecast', label: 'Forecast', icon: Calendar },
+            { path: '/reports', label: 'Reports', icon: PieChartIcon },
+            { path: '/search', label: 'Search', icon: Search },
+            { path: '/categories-methods', label: 'Categories & Methods', icon: Settings },
           ].map((item) => {
             const Icon = item.icon
             const isActive = location.pathname === item.path

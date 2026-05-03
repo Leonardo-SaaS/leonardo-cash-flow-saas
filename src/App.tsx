@@ -5,7 +5,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import Index from './pages/Index'
 import NotFound from './pages/NotFound'
 import Layout from './components/Layout'
-import Settings from './pages/Settings'
+import CategoriesMethods from './pages/CategoriesMethods'
 import Search from './pages/Search'
 import Receivables from './pages/Receivables'
 import Forecast from './pages/Forecast'
@@ -24,12 +24,12 @@ const AppRoutes = () => (
       }
     >
       <Route path="/" element={<Index />} />
-      <Route path="/contas-a-receber" element={<Receivables />} />
-      <Route path="/previsao" element={<Forecast />} />
+      <Route path="/receivables" element={<Receivables />} />
+      <Route path="/forecast" element={<Forecast />} />
       <Route path="/external-entries" element={<ExternalEntries />} />
       <Route path="/external-expenses" element={<ExternalExpenses />} />
       <Route path="/reports" element={<Reports />} />
-      <Route path="/settings" element={<Settings />} />
+      <Route path="/categories-methods" element={<CategoriesMethods />} />
       <Route path="/search" element={<Search />} />
     </Route>
     <Route path="*" element={<NotFound />} />

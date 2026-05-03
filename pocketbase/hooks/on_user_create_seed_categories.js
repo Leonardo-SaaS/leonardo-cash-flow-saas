@@ -1,14 +1,14 @@
 onRecordAfterCreateSuccess((e) => {
   const defaultCategories = [
-    { name: 'Alimentação', type: 'expense', color: '#f43f5e' },
-    { name: 'Moradia', type: 'expense', color: '#8b5cf6' },
-    { name: 'Transporte', type: 'expense', color: '#3b82f6' },
-    { name: 'Saúde', type: 'expense', color: '#ec4899' },
-    { name: 'Educação', type: 'expense', color: '#eab308' },
-    { name: 'Lazer', type: 'expense', color: '#f97316' },
-    { name: 'Salário', type: 'income', color: '#10b981' },
-    { name: 'Investimentos', type: 'income', color: '#0ea5e9' },
-    { name: 'Rendimentos', type: 'income', color: '#14b8a6' },
+    { name: 'Food', type: 'expense', color: '#f43f5e' },
+    { name: 'Housing', type: 'expense', color: '#8b5cf6' },
+    { name: 'Transport', type: 'expense', color: '#3b82f6' },
+    { name: 'Health', type: 'expense', color: '#ec4899' },
+    { name: 'Education', type: 'expense', color: '#eab308' },
+    { name: 'Leisure', type: 'expense', color: '#f97316' },
+    { name: 'Salary', type: 'income', color: '#10b981' },
+    { name: 'Investments', type: 'income', color: '#0ea5e9' },
+    { name: 'Yields', type: 'income', color: '#14b8a6' },
   ]
 
   const collection = $app.findCollectionByNameOrId('categories')

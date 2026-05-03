@@ -21,7 +21,7 @@ export function SummaryCards({ transactions }: { transactions: Transaction[] }) 
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 animate-fade-in-up">
       <Card className="border-emerald-100 shadow-sm">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-sm font-medium text-slate-500">Total de Entradas</CardTitle>
+          <CardTitle className="text-sm font-medium text-slate-500">Total Income</CardTitle>
           <ArrowUpCircle className="h-5 w-5 text-emerald-600" />
         </CardHeader>
         <CardContent>
@@ -33,7 +33,7 @@ export function SummaryCards({ transactions }: { transactions: Transaction[] }) 
 
       <Card className="border-rose-100 shadow-sm">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-sm font-medium text-slate-500">Total de Saídas</CardTitle>
+          <CardTitle className="text-sm font-medium text-slate-500">Total Expenses</CardTitle>
           <ArrowDownCircle className="h-5 w-5 text-rose-600" />
         </CardHeader>
         <CardContent>
@@ -45,7 +45,7 @@ export function SummaryCards({ transactions }: { transactions: Transaction[] }) 
 
       <Card className="border-indigo-100 shadow-sm bg-indigo-50/30">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-sm font-medium text-slate-600">Saldo Líquido</CardTitle>
+          <CardTitle className="text-sm font-medium text-slate-600">Net Balance</CardTitle>
           <Wallet className="h-5 w-5 text-indigo-600" />
         </CardHeader>
         <CardContent>

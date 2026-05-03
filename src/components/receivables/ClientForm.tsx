@@ -26,7 +26,7 @@ export default function ClientForm({ onSuccess }: { onSuccess: () => void }) {
 
     try {
       await createClient(data)
-      toast({ title: 'Sucesso', description: 'Cliente adicionado.' })
+      toast({ title: 'Success', description: 'Client added successfully.' })
       onSuccess()
     } catch (err) {
       setErrors(extractFieldErrors(err))
@@ -38,23 +38,23 @@ export default function ClientForm({ onSuccess }: { onSuccess: () => void }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4 mt-4">
       <div className="space-y-2">
-        <Label htmlFor="name">Nome *</Label>
+        <Label htmlFor="name">Name *</Label>
         <Input id="name" name="name" required />
         {errors.name && <p className="text-xs text-rose-500">{errors.name}</p>}
       </div>
       <div className="space-y-2">
-        <Label htmlFor="email">E-mail</Label>
+        <Label htmlFor="email">Email</Label>
         <Input id="email" name="email" type="email" />
         {errors.email && <p className="text-xs text-rose-500">{errors.email}</p>}
       </div>
       <div className="space-y-2">
-        <Label htmlFor="phone">Telefone</Label>
+        <Label htmlFor="phone">Phone</Label>
         <Input id="phone" name="phone" />
         {errors.phone && <p className="text-xs text-rose-500">{errors.phone}</p>}
       </div>
       <Button type="submit" className="w-full" disabled={loading}>
         {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-        Salvar Cliente
+        Save Client
       </Button>
     </form>
   )

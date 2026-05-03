@@ -17,13 +17,13 @@ migrate(
     const categories = app.findCollectionByNameOrId('categories')
 
     const defaultCategories = [
-      { name: 'Venda a Crédito', type: 'income', is_custom: false, color: '#10b981' },
-      { name: 'Venda a Débito', type: 'income', is_custom: false, color: '#34d399' },
-      { name: 'Venda a Dinheiro', type: 'income', is_custom: false, color: '#059669' },
-      { name: 'Salário', type: 'income', is_custom: false, color: '#047857' },
-      { name: 'Água', type: 'expense', is_custom: false, color: '#3b82f6' },
-      { name: 'Aluguel', type: 'expense', is_custom: false, color: '#f43f5e' },
-      { name: 'Energia Elétrica', type: 'expense', is_custom: false, color: '#eab308' },
+      { name: 'Credit Sales', type: 'income', is_custom: false, color: '#10b981' },
+      { name: 'Debit Sales', type: 'income', is_custom: false, color: '#34d399' },
+      { name: 'Cash Sales', type: 'income', is_custom: false, color: '#059669' },
+      { name: 'Salary', type: 'income', is_custom: false, color: '#047857' },
+      { name: 'Water Bill', type: 'expense', is_custom: false, color: '#3b82f6' },
+      { name: 'Rent', type: 'expense', is_custom: false, color: '#f43f5e' },
+      { name: 'Electricity', type: 'expense', is_custom: false, color: '#eab308' },
     ]
 
     defaultCategories.forEach((cat) => {

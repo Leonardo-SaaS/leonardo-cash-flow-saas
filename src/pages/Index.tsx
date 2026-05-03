@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { CalendarIcon, Filter } from 'lucide-react'
 import { format, isSameDay, getMonth, getYear, getQuarter, getDate, parseISO } from 'date-fns'
-import { ptBR } from 'date-fns/locale'
+import { enUS } from 'date-fns/locale'
 import { cn } from '@/lib/utils'
 
 type TabType = 'day' | 'month-period' | 'month' | 'quarter' | 'year'
@@ -76,24 +76,22 @@ function DashboardContent() {
   ])
 
   const monthNames = Array.from({ length: 12 }).map((_, i) => {
-    const name = format(new Date(2024, i, 1), 'MMMM', { locale: ptBR })
+    const name = format(new Date(2024, i, 1), 'MMMM', { locale: enUS })
     return name.charAt(0).toUpperCase() + name.slice(1)
   })
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Visão Geral do Caixa</h2>
-        <p className="text-slate-500 mt-1">
-          Acompanhe suas finanças e filtre por períodos específicos.
-        </p>
+        <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Cash Flow Overview</h2>
+        <p className="text-slate-500 mt-1">Track your finances and filter by specific periods.</p>
       </div>
 
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
             <Filter className="w-4 h-4" />
-            <span>Filtros de Período</span>
+            <span>Period Filters</span>
           </div>
           <Tabs
             value={activeTab}
@@ -102,19 +100,19 @@ function DashboardContent() {
           >
             <TabsList className="flex flex-wrap h-auto gap-1 bg-slate-100 p-1 rounded-lg">
               <TabsTrigger value="day" className="text-xs sm:text-sm">
-                Dia
+                Day
               </TabsTrigger>
               <TabsTrigger value="month-period" className="text-xs sm:text-sm">
-                Período do Mês
+                Month Period
               </TabsTrigger>
               <TabsTrigger value="month" className="text-xs sm:text-sm">
-                Mês
+                Month
               </TabsTrigger>
               <TabsTrigger value="quarter" className="text-xs sm:text-sm">
-                Trimestre
+                Quarter
               </TabsTrigger>
               <TabsTrigger value="year" className="text-xs sm:text-sm">
-                Ano
+                Year
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -133,9 +131,9 @@ function DashboardContent() {
                 >
                   <CalendarIcon className="mr-2 h-4 w-4" />
                   {selectedDate ? (
-                    format(selectedDate, "dd 'de' MMMM, yyyy", { locale: ptBR })
+                    format(selectedDate, 'MMMM dd, yyyy', { locale: enUS })
                   ) : (
-                    <span>Selecione uma data</span>
+                    <span>Select a date</span>
                   )}
                 </Button>
               </PopoverTrigger>
@@ -145,7 +143,7 @@ function DashboardContent() {
                   selected={selectedDate}
                   onSelect={(d) => d && setSelectedDate(d)}
                   initialFocus
-                  locale={ptBR}
+                  locale={enUS}
                 />
               </PopoverContent>
             </Popover>
@@ -157,7 +155,7 @@ function DashboardContent() {
               onValueChange={(v) => setSelectedMonth(parseInt(v))}
             >
               <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Selecione o mês" />
+                <SelectValue placeholder="Select month" />
               </SelectTrigger>
               <SelectContent>
                 {monthNames.map((name, i) => (
@@ -175,13 +173,13 @@ function DashboardContent() {
               onValueChange={(v) => setSelectedQuarter(parseInt(v))}
             >
               <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Trimestre" />
+                <SelectValue placeholder="Quarter" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="1">1º Trimestre (Q1)</SelectItem>
-                <SelectItem value="2">2º Trimestre (Q2)</SelectItem>
-                <SelectItem value="3">3º Trimestre (Q3)</SelectItem>
-                <SelectItem value="4">4º Trimestre (Q4)</SelectItem>
+                <SelectItem value="1">1st Quarter (Q1)</SelectItem>
+                <SelectItem value="2">2nd Quarter (Q2)</SelectItem>
+                <SelectItem value="3">3rd Quarter (Q3)</SelectItem>
+                <SelectItem value="4">4th Quarter (Q4)</SelectItem>
               </SelectContent>
             </Select>
           )}
@@ -195,7 +193,7 @@ function DashboardContent() {
               onValueChange={(v) => setSelectedYear(parseInt(v))}
             >
               <SelectTrigger className="w-[120px]">
-                <SelectValue placeholder="Ano" />
+                <SelectValue placeholder="Year" />
               </SelectTrigger>
               <SelectContent>
                 {years.map((y) => (
@@ -209,7 +207,7 @@ function DashboardContent() {
 
           {activeTab === 'month-period' && (
             <div className="flex items-center gap-2 sm:border-l border-slate-200 sm:pl-3 sm:ml-1 mt-2 sm:mt-0">
-              <span className="text-sm text-slate-500 mr-1">Dias:</span>
+              <span className="text-sm text-slate-500 mr-1">Days:</span>
               <ToggleGroup
                 type="single"
                 value={selectedMonthPeriod}
@@ -232,7 +230,7 @@ function DashboardContent() {
                   value="21-end"
                   className="h-8 px-3 text-xs data-[state=on]:bg-white data-[state=on]:shadow-sm"
                 >
-                  21-Fim
+                  21-End
                 </ToggleGroupItem>
               </ToggleGroup>
             </div>

@@ -111,7 +111,7 @@ export default function Reports() {
   } = useReportsData(transactions, period)
 
   const formatCurrency = (val: number) =>
-    new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val)
+    new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val)
 
   const getFilteredExportData = () => {
     const { start, end } = getPeriodDates(
@@ -139,7 +139,7 @@ export default function Reports() {
 
     filtered.forEach((t) => {
       const isIncome = t.type === 'income'
-      const catName = t.expand?.categoryId?.name || 'Sem Categoria'
+      const catName = t.expand?.categoryId?.name || 'Uncategorized'
 
       if (isIncome) {
         income += t.amount
@@ -155,12 +155,12 @@ export default function Reports() {
 
       const key = `${catName}-${t.type}`
       if (!categoriesMap[key])
-        categoriesMap[key] = { name: catName, type: isIncome ? 'Entrada' : 'Saída', value: 0 }
+        categoriesMap[key] = { name: catName, type: isIncome ? 'Income' : 'Expense', value: 0 }
       categoriesMap[key].value += t.amount
 
       const d = parseISO(t.date)
       const chartKey = groupBy === 'day' ? format(d, 'yyyy-MM-dd') : format(d, 'yyyy-MM')
-      const label = groupBy === 'day' ? format(d, 'dd/MM') : format(d, 'MMM/yy')
+      const label = groupBy === 'day' ? format(d, 'MM/dd') : format(d, 'MMM/yy')
 
       if (!chartDataMap[chartKey]) {
         chartDataMap[chartKey] = { key: chartKey, label, income: 0, expense: 0, net: 0 }
@@ -182,16 +182,16 @@ export default function Reports() {
     return {
       periodLabel:
         exportConfig.period === 'custom'
-          ? `${format(start, 'dd/MM/yyyy')} a ${format(end, 'dd/MM/yyyy')}`
+          ? `${format(start, 'MM/dd/yyyy')} to ${format(end, 'MM/dd/yyyy')}`
           : exportConfig.period === 'month'
-            ? 'Este Mês'
+            ? 'This Month'
             : exportConfig.period === 'quarter'
-              ? 'Este Trimestre'
-              : 'Este Ano',
+              ? 'This Quarter'
+              : 'This Year',
       transactions: filtered
         .map((t) => ({
           ...t,
-          dateStr: format(parseISO(t.date), 'dd/MM/yyyy'),
+          dateStr: format(parseISO(t.date), 'MM/dd/yyyy'),
           category: t.expand?.categoryId?.name || '-',
         }))
         .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
@@ -208,8 +208,8 @@ export default function Reports() {
 
     if (data.transactions.length === 0) {
       toast({
-        title: 'Nenhum dado encontrado',
-        description: 'Não há transações no período selecionado.',
+        title: 'No data found',
+        description: 'There are no transactions in the selected period.',
         variant: 'destructive',
       })
       return
@@ -219,11 +219,11 @@ export default function Reports() {
       setIsExportingCsv(true)
       setExportConfig((prev) => ({ ...prev, isOpen: false }))
       setTimeout(() => {
-        downloadStructuredCSV(`relatorio-financeiro.csv`, data)
+        downloadStructuredCSV(`financial-report.csv`, data)
         setIsExportingCsv(false)
         toast({
-          title: 'Exportação concluída',
-          description: 'Arquivo CSV gerado com sucesso.',
+          title: 'Export completed',
+          description: 'CSV file successfully generated.',
         })
       }, 500)
     } else {
@@ -257,20 +257,18 @@ export default function Reports() {
       <div className={cn('space-y-6 pb-10', isPrintingFormal ? 'hidden' : 'block')}>
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 no-print">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900">Relatórios</h2>
-            <p className="text-sm text-slate-500">
-              Analise o desempenho financeiro do seu negócio.
-            </p>
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900">Reports</h2>
+            <p className="text-sm text-slate-500">Analyze your business's financial performance.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Select value={period} onValueChange={(val: any) => setPeriod(val)}>
               <SelectTrigger className="w-[180px] bg-white">
-                <SelectValue placeholder="Selecione o período" />
+                <SelectValue placeholder="Select period" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="month">Este Mês</SelectItem>
-                <SelectItem value="quarter">Este Trimestre</SelectItem>
-                <SelectItem value="year">Este Ano</SelectItem>
+                <SelectItem value="month">This Month</SelectItem>
+                <SelectItem value="quarter">This Quarter</SelectItem>
+                <SelectItem value="year">This Year</SelectItem>
               </SelectContent>
             </Select>
             <Button
@@ -290,7 +288,7 @@ export default function Reports() {
               ) : (
                 <Download className="mr-2 h-4 w-4" />
               )}
-              Exportar Relatório
+              Export Report
             </Button>
           </div>
         </div>
@@ -298,7 +296,7 @@ export default function Reports() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600">Total Entradas</CardTitle>
+              <CardTitle className="text-sm font-medium text-slate-600">Total Income</CardTitle>
               <TrendingUp className="h-4 w-4 text-emerald-500" />
             </CardHeader>
             <CardContent>
@@ -309,7 +307,7 @@ export default function Reports() {
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600">Total Saídas</CardTitle>
+              <CardTitle className="text-sm font-medium text-slate-600">Total Expenses</CardTitle>
               <TrendingDown className="h-4 w-4 text-rose-500" />
             </CardHeader>
             <CardContent>
@@ -320,7 +318,7 @@ export default function Reports() {
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600">Saldo Líquido</CardTitle>
+              <CardTitle className="text-sm font-medium text-slate-600">Net Balance</CardTitle>
               <DollarSign className="h-4 w-4 text-indigo-500" />
             </CardHeader>
             <CardContent>
@@ -333,7 +331,7 @@ export default function Reports() {
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600">Maior Receita</CardTitle>
+              <CardTitle className="text-sm font-medium text-slate-600">Top Income</CardTitle>
               <ArrowUpRight className="h-4 w-4 text-emerald-500" />
             </CardHeader>
             <CardContent>
@@ -345,7 +343,7 @@ export default function Reports() {
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600">Maior Despesa</CardTitle>
+              <CardTitle className="text-sm font-medium text-slate-600">Top Expense</CardTitle>
               <ArrowDownRight className="h-4 w-4 text-rose-500" />
             </CardHeader>
             <CardContent>
@@ -360,8 +358,8 @@ export default function Reports() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Card className="lg:col-span-1">
             <CardHeader>
-              <CardTitle>Despesas por Categoria</CardTitle>
-              <CardDescription>Top 10 no período selecionado</CardDescription>
+              <CardTitle>Expenses by Category</CardTitle>
+              <CardDescription>Top 10 in selected period</CardDescription>
             </CardHeader>
             <CardContent>
               {expenseDistribution.length > 0 ? (
@@ -390,7 +388,7 @@ export default function Reports() {
                 </ChartContainer>
               ) : (
                 <div className="h-[250px] flex items-center justify-center text-slate-400 text-sm">
-                  Nenhuma despesa no período.
+                  No expenses in this period.
                 </div>
               )}
             </CardContent>
@@ -398,14 +396,14 @@ export default function Reports() {
 
           <Card className="lg:col-span-2">
             <CardHeader>
-              <CardTitle>Receitas vs Despesas</CardTitle>
-              <CardDescription>Comparativo dos últimos 12 meses</CardDescription>
+              <CardTitle>Income vs Expenses</CardTitle>
+              <CardDescription>Last 12 months comparison</CardDescription>
             </CardHeader>
             <CardContent>
               <ChartContainer
                 config={{
-                  income: { label: 'Receitas', color: '#10b981' },
-                  expense: { label: 'Despesas', color: '#f43f5e' },
+                  income: { label: 'Income', color: '#10b981' },
+                  expense: { label: 'Expenses', color: '#f43f5e' },
                 }}
                 className="h-[250px] w-full"
               >
@@ -424,7 +422,7 @@ export default function Reports() {
                     tickLine={false}
                     axisLine={false}
                     tickFormatter={(val) =>
-                      val >= 1000 ? `R$${(val / 1000).toFixed(0)}k` : `R$${val}`
+                      val >= 1000 ? `${(val / 1000).toFixed(0)}k` : `${val}`
                     }
                   />
                   <ChartTooltip
@@ -437,13 +435,13 @@ export default function Reports() {
                     dataKey="income"
                     fill="var(--color-income)"
                     radius={[4, 4, 0, 0]}
-                    name="Receitas"
+                    name="Income"
                   />
                   <Bar
                     dataKey="expense"
                     fill="var(--color-expense)"
                     radius={[4, 4, 0, 0]}
-                    name="Despesas"
+                    name="Expenses"
                   />
                 </BarChart>
               </ChartContainer>
@@ -453,12 +451,12 @@ export default function Reports() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Evolução do Saldo</CardTitle>
-            <CardDescription>Saldo líquido mensal dos últimos 12 meses</CardDescription>
+            <CardTitle>Balance Evolution</CardTitle>
+            <CardDescription>Monthly net balance over the last 12 months</CardDescription>
           </CardHeader>
           <CardContent>
             <ChartContainer
-              config={{ net: { label: 'Saldo', color: '#6366f1' } }}
+              config={{ net: { label: 'Balance', color: '#6366f1' } }}
               className="h-[250px] w-full"
             >
               <LineChart
@@ -476,7 +474,7 @@ export default function Reports() {
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(val) =>
-                    val >= 1000 || val <= -1000 ? `R$${(val / 1000).toFixed(0)}k` : `R$${val}`
+                    val >= 1000 || val <= -1000 ? `${(val / 1000).toFixed(0)}k` : `${val}`
                   }
                 />
                 <ChartTooltip
@@ -491,7 +489,7 @@ export default function Reports() {
                   strokeWidth={2}
                   dot={{ fill: 'var(--color-net)', r: 4 }}
                   activeDot={{ r: 6 }}
-                  name="Saldo Líquido"
+                  name="Net Balance"
                 />
               </LineChart>
             </ChartContainer>
@@ -499,18 +497,18 @@ export default function Reports() {
         </Card>
 
         <div className="mt-8 pt-6 border-t border-slate-200">
-          <h3 className="text-lg font-semibold mb-4 text-slate-900">Resumo por Categoria</h3>
+          <h3 className="text-lg font-semibold mb-4 text-slate-900">Summary by Category</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card>
               <CardHeader>
-                <CardTitle>Entradas</CardTitle>
+                <CardTitle>Income</CardTitle>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Categoria</TableHead>
-                      <TableHead className="text-right">Valor</TableHead>
+                      <TableHead>Category</TableHead>
+                      <TableHead className="text-right">Amount</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -526,7 +524,7 @@ export default function Reports() {
                     ) : (
                       <TableRow>
                         <TableCell colSpan={2} className="text-center text-slate-500 h-12">
-                          Nenhuma entrada no período
+                          No income in this period
                         </TableCell>
                       </TableRow>
                     )}
@@ -537,14 +535,14 @@ export default function Reports() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Saídas</CardTitle>
+                <CardTitle>Expenses</CardTitle>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Categoria</TableHead>
-                      <TableHead className="text-right">Valor</TableHead>
+                      <TableHead>Category</TableHead>
+                      <TableHead className="text-right">Amount</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -560,7 +558,7 @@ export default function Reports() {
                     ) : (
                       <TableRow>
                         <TableCell colSpan={2} className="text-center text-slate-500 h-12">
-                          Nenhuma saída no período
+                          No expenses in this period
                         </TableCell>
                       </TableRow>
                     )}
@@ -572,18 +570,18 @@ export default function Reports() {
         </div>
 
         <div className="mt-8 pt-6 border-t border-slate-200">
-          <h3 className="text-lg font-semibold mb-4 text-slate-900">Transações do Período</h3>
+          <h3 className="text-lg font-semibold mb-4 text-slate-900">Transactions in Period</h3>
           <Card>
             <CardContent className="p-0">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="pl-4">Data</TableHead>
-                    <TableHead>Categoria</TableHead>
-                    <TableHead>Descrição</TableHead>
-                    <TableHead>Tipo</TableHead>
-                    <TableHead>Método</TableHead>
-                    <TableHead className="text-right pr-4">Valor</TableHead>
+                    <TableHead className="pl-4">Date</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Description</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Method</TableHead>
+                    <TableHead className="text-right pr-4">Amount</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -591,7 +589,7 @@ export default function Reports() {
                     periodFilteredTransactions.map((t) => (
                       <TableRow key={t.id}>
                         <TableCell className="pl-4">
-                          {format(parseISO(t.date), 'dd/MM/yyyy')}
+                          {format(parseISO(t.date), 'MM/dd/yyyy')}
                         </TableCell>
                         <TableCell>{t.expand?.categoryId?.name || '-'}</TableCell>
                         <TableCell>-</TableCell>
@@ -600,7 +598,7 @@ export default function Reports() {
                             variant={t.type === 'income' ? 'default' : 'destructive'}
                             className={t.type === 'income' ? 'bg-emerald-500' : ''}
                           >
-                            {t.type === 'income' ? 'Entrada' : 'Saída'}
+                            {t.type === 'income' ? 'Income' : 'Expense'}
                           </Badge>
                         </TableCell>
                         <TableCell>{t.method}</TableCell>
@@ -614,7 +612,7 @@ export default function Reports() {
                   ) : (
                     <TableRow>
                       <TableCell colSpan={6} className="text-center text-slate-500 h-12">
-                        Nenhuma transação no período
+                        No transactions in this period
                       </TableCell>
                     </TableRow>
                   )}
@@ -631,12 +629,12 @@ export default function Reports() {
       >
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>Exportar Relatório</DialogTitle>
-            <DialogDescription>Selecione o formato e o período para exportação.</DialogDescription>
+            <DialogTitle>Export Report</DialogTitle>
+            <DialogDescription>Select format and period for export.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="space-y-3 mb-2">
-              <Label className="text-sm font-semibold text-slate-900">Formato de Exportação</Label>
+              <Label className="text-sm font-semibold text-slate-900">Export Format</Label>
               <RadioGroup
                 value={exportConfig.type || 'pdf'}
                 onValueChange={(val: any) => setExportConfig((prev) => ({ ...prev, type: val }))}
@@ -648,32 +646,32 @@ export default function Reports() {
                 </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="csv" id="f-csv" />
-                  <Label htmlFor="f-csv">Planilha CSV</Label>
+                  <Label htmlFor="f-csv">CSV Spreadsheet</Label>
                 </div>
               </RadioGroup>
             </div>
 
             <div className="space-y-3 mb-2">
-              <Label className="text-sm font-semibold text-slate-900">Período de Referência</Label>
+              <Label className="text-sm font-semibold text-slate-900">Reference Period</Label>
               <RadioGroup
                 value={exportConfig.period}
                 onValueChange={(val: any) => setExportConfig((prev) => ({ ...prev, period: val }))}
               >
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="month" id="r-month" />
-                  <Label htmlFor="r-month">Este Mês</Label>
+                  <Label htmlFor="r-month">This Month</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="quarter" id="r-quarter" />
-                  <Label htmlFor="r-quarter">Este Trimestre</Label>
+                  <Label htmlFor="r-quarter">This Quarter</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="year" id="r-year" />
-                  <Label htmlFor="r-year">Este Ano</Label>
+                  <Label htmlFor="r-year">This Year</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="custom" id="r-custom" />
-                  <Label htmlFor="r-custom">Período Personalizado</Label>
+                  <Label htmlFor="r-custom">Custom Period</Label>
                 </div>
               </RadioGroup>
             </div>
@@ -681,7 +679,7 @@ export default function Reports() {
             {exportConfig.period === 'custom' && (
               <div className="grid grid-cols-2 gap-4 mt-2">
                 <div className="space-y-2">
-                  <Label>Data Inicial</Label>
+                  <Label>Start Date</Label>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
@@ -693,9 +691,9 @@ export default function Reports() {
                       >
                         <CalendarIcon className="mr-2 h-4 w-4" />
                         {exportConfig.startDate ? (
-                          format(exportConfig.startDate, 'dd/MM/yyyy')
+                          format(exportConfig.startDate, 'MM/dd/yyyy')
                         ) : (
-                          <span>Selecione</span>
+                          <span>Select</span>
                         )}
                       </Button>
                     </PopoverTrigger>
@@ -710,7 +708,7 @@ export default function Reports() {
                   </Popover>
                 </div>
                 <div className="space-y-2">
-                  <Label>Data Final</Label>
+                  <Label>End Date</Label>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button
@@ -722,9 +720,9 @@ export default function Reports() {
                       >
                         <CalendarIcon className="mr-2 h-4 w-4" />
                         {exportConfig.endDate ? (
-                          format(exportConfig.endDate, 'dd/MM/yyyy')
+                          format(exportConfig.endDate, 'MM/dd/yyyy')
                         ) : (
-                          <span>Selecione</span>
+                          <span>Select</span>
                         )}
                       </Button>
                     </PopoverTrigger>
@@ -746,7 +744,7 @@ export default function Reports() {
               variant="outline"
               onClick={() => setExportConfig((prev) => ({ ...prev, isOpen: false }))}
             >
-              Cancelar
+              Cancel
             </Button>
             <Button
               onClick={executeExport}
@@ -755,7 +753,7 @@ export default function Reports() {
                 (!exportConfig.startDate || !exportConfig.endDate)
               }
             >
-              Exportar Arquivo
+              Export File
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -765,28 +763,26 @@ export default function Reports() {
         <div className="hidden print:block p-8 bg-white text-black min-h-screen">
           <div className="border-b-2 border-slate-900 pb-4 mb-6">
             <h1 className="text-3xl font-bold uppercase tracking-wider text-center">
-              Relatório de Fluxo de Caixa (DFC)
+              Cash Flow Report (DFC)
             </h1>
-            <p className="text-center text-slate-500 mt-2">
-              Período: {formalPrintData.periodLabel}
-            </p>
+            <p className="text-center text-slate-500 mt-2">Period: {formalPrintData.periodLabel}</p>
           </div>
 
           <div className="grid grid-cols-3 gap-4 mb-6">
             <div className="p-4 border border-slate-200 rounded-lg text-center">
-              <div className="text-sm text-slate-500 uppercase font-medium">Total de Entradas</div>
+              <div className="text-sm text-slate-500 uppercase font-medium">Total Income</div>
               <div className="text-2xl font-bold text-emerald-600 mt-1">
                 {formatCurrency(formalPrintData.summary.income)}
               </div>
             </div>
             <div className="p-4 border border-slate-200 rounded-lg text-center">
-              <div className="text-sm text-slate-500 uppercase font-medium">Total de Saídas</div>
+              <div className="text-sm text-slate-500 uppercase font-medium">Total Expenses</div>
               <div className="text-2xl font-bold text-rose-600 mt-1">
                 {formatCurrency(formalPrintData.summary.expense)}
               </div>
             </div>
             <div className="p-4 border border-slate-200 rounded-lg text-center bg-slate-50">
-              <div className="text-sm text-slate-500 uppercase font-medium">Saldo Líquido</div>
+              <div className="text-sm text-slate-500 uppercase font-medium">Net Balance</div>
               <div
                 className={`text-2xl font-bold mt-1 ${formalPrintData.summary.net >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}
               >
@@ -797,7 +793,7 @@ export default function Reports() {
 
           <div className="grid grid-cols-2 gap-4 mb-8">
             <div className="p-4 border border-slate-200 rounded-lg text-center">
-              <div className="text-sm text-slate-500 uppercase font-medium">Maior Receita</div>
+              <div className="text-sm text-slate-500 uppercase font-medium">Top Income</div>
               <div className="text-lg font-bold text-slate-900 mt-1">
                 {formalPrintData.maxIncome.name}
               </div>
@@ -806,7 +802,7 @@ export default function Reports() {
               </div>
             </div>
             <div className="p-4 border border-slate-200 rounded-lg text-center">
-              <div className="text-sm text-slate-500 uppercase font-medium">Maior Despesa</div>
+              <div className="text-sm text-slate-500 uppercase font-medium">Top Expense</div>
               <div className="text-lg font-bold text-slate-900 mt-1">
                 {formalPrintData.maxExpense.name}
               </div>
@@ -820,13 +816,13 @@ export default function Reports() {
             <div className="mb-8 grid grid-cols-2 gap-8 print:break-inside-avoid">
               <div>
                 <h2 className="text-lg font-bold mb-4 border-b border-slate-200 pb-2">
-                  Receitas vs Despesas
+                  Income vs Expenses
                 </h2>
                 <div className="h-[250px] w-full">
                   <ChartContainer
                     config={{
-                      income: { label: 'Receitas', color: '#10b981' },
-                      expense: { label: 'Despesas', color: '#f43f5e' },
+                      income: { label: 'Income', color: '#10b981' },
+                      expense: { label: 'Expenses', color: '#f43f5e' },
                     }}
                   >
                     <BarChart
@@ -844,7 +840,7 @@ export default function Reports() {
                         tickLine={false}
                         axisLine={false}
                         tickFormatter={(val) =>
-                          `R$${val >= 1000 ? (val / 1000).toFixed(0) + 'k' : val}`
+                          `${val >= 1000 ? (val / 1000).toFixed(0) + 'k' : val}`
                         }
                       />
                       <Bar dataKey="income" fill="var(--color-income)" radius={[4, 4, 0, 0]} />
@@ -855,10 +851,10 @@ export default function Reports() {
               </div>
               <div>
                 <h2 className="text-lg font-bold mb-4 border-b border-slate-200 pb-2">
-                  Evolução do Saldo
+                  Balance Evolution
                 </h2>
                 <div className="h-[250px] w-full">
-                  <ChartContainer config={{ net: { label: 'Saldo', color: '#6366f1' } }}>
+                  <ChartContainer config={{ net: { label: 'Balance', color: '#6366f1' } }}>
                     <LineChart
                       data={formalPrintData.chartData}
                       margin={{ top: 20, right: 0, left: -20, bottom: 0 }}
@@ -874,7 +870,7 @@ export default function Reports() {
                         tickLine={false}
                         axisLine={false}
                         tickFormatter={(val) =>
-                          `R$${val >= 1000 || val <= -1000 ? (val / 1000).toFixed(0) + 'k' : val}`
+                          `${val >= 1000 || val <= -1000 ? (val / 1000).toFixed(0) + 'k' : val}`
                         }
                       />
                       <Line
@@ -893,14 +889,14 @@ export default function Reports() {
 
           <div className="mb-8 print:break-inside-avoid">
             <h2 className="text-lg font-bold mb-4 border-b border-slate-200 pb-2">
-              Resumo por Categoria
+              Summary by Category
             </h2>
             <table className="w-full text-sm text-left border-collapse">
               <thead className="bg-slate-100 text-slate-600">
                 <tr>
-                  <th className="py-2 px-4 font-semibold border-b">Categoria</th>
-                  <th className="py-2 px-4 font-semibold border-b">Tipo</th>
-                  <th className="py-2 px-4 font-semibold text-right border-b">Valor</th>
+                  <th className="py-2 px-4 font-semibold border-b">Category</th>
+                  <th className="py-2 px-4 font-semibold border-b">Type</th>
+                  <th className="py-2 px-4 font-semibold text-right border-b">Amount</th>
                 </tr>
               </thead>
               <tbody>
@@ -910,7 +906,7 @@ export default function Reports() {
                       <td className="py-2 px-4">{c.name}</td>
                       <td className="py-2 px-4">{c.type}</td>
                       <td
-                        className={`py-2 px-4 text-right font-medium ${c.type === 'Entrada' ? 'text-emerald-600' : 'text-rose-600'}`}
+                        className={`py-2 px-4 text-right font-medium ${c.type === 'Income' ? 'text-emerald-600' : 'text-rose-600'}`}
                       >
                         {formatCurrency(c.value)}
                       </td>
@@ -919,7 +915,7 @@ export default function Reports() {
                 ) : (
                   <tr>
                     <td colSpan={3} className="py-4 text-center text-slate-500">
-                      Nenhuma categoria registrada.
+                      No categories registered.
                     </td>
                   </tr>
                 )}
@@ -929,15 +925,15 @@ export default function Reports() {
 
           <div className="mb-6 print:break-inside-avoid">
             <h2 className="text-lg font-bold mb-4 border-b border-slate-200 pb-2">
-              Transações do Período
+              Transactions in Period
             </h2>
             <table className="w-full text-sm text-left border-collapse">
               <thead className="bg-slate-100 text-slate-600">
                 <tr>
-                  <th className="py-2 px-4 font-semibold border-b">Data</th>
-                  <th className="py-2 px-4 font-semibold border-b">Categoria</th>
-                  <th className="py-2 px-4 font-semibold border-b">Método</th>
-                  <th className="py-2 px-4 font-semibold text-right border-b">Valor</th>
+                  <th className="py-2 px-4 font-semibold border-b">Date</th>
+                  <th className="py-2 px-4 font-semibold border-b">Category</th>
+                  <th className="py-2 px-4 font-semibold border-b">Method</th>
+                  <th className="py-2 px-4 font-semibold text-right border-b">Amount</th>
                 </tr>
               </thead>
               <tbody>
@@ -958,7 +954,7 @@ export default function Reports() {
                 ) : (
                   <tr>
                     <td colSpan={4} className="py-6 text-center text-slate-500">
-                      Nenhuma transação no período.
+                      No transactions in this period.
                     </td>
                   </tr>
                 )}
@@ -967,7 +963,7 @@ export default function Reports() {
           </div>
 
           <div className="mt-8 text-center text-xs text-slate-400">
-            Gerado em {format(new Date(), "dd/MM/yyyy 'às' HH:mm")}
+            Generated on {format(new Date(), "MM/dd/yyyy 'at' HH:mm")}
           </div>
         </div>
       )}

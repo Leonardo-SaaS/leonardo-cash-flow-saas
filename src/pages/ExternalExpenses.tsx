@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { Plus, CalendarIcon, TrendingDown, Trash2 } from 'lucide-react'
 import { format, parseISO, getMonth, getYear, getQuarter, getDate } from 'date-fns'
-import { ptBR } from 'date-fns/locale'
+import { enUS } from 'date-fns/locale'
 import { useForm, Controller } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -54,36 +54,14 @@ import {
   deleteExternalExpense,
 } from '@/services/external_expenses'
 import { useRealtime } from '@/hooks/use-realtime'
+import { formatCurrencyInput, parseCurrencyInput, formatCurrency } from '@/lib/formatters'
 
 const formSchema = z.object({
-  source: z.string().min(1, 'A fonte é obrigatória'),
-  description: z.string().min(1, 'A descrição é obrigatória'),
-  value: z.coerce.number().min(0.01, 'O valor deve ser maior que zero'),
-  entry_date: z.date({ required_error: 'A data é obrigatória' }),
+  source: z.string().min(1, 'Source is required'),
+  description: z.string().min(1, 'Description is required'),
+  value: z.coerce.number().min(0.01, 'Amount must be greater than zero'),
+  entry_date: z.date({ required_error: 'Date is required' }),
 })
-
-const formatCurrencyInput = (value: string | number | undefined) => {
-  if (value === undefined || value === null) return ''
-  if (typeof value === 'number') {
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-    }).format(value)
-  }
-  const numericValue = value.replace(/\D/g, '')
-  const amount = parseInt(numericValue, 10) / 100
-  if (isNaN(amount)) return ''
-  return new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  }).format(amount)
-}
-
-const parseCurrencyInput = (value: string) => {
-  const numericValue = value.replace(/\D/g, '')
-  const parsed = parseInt(numericValue, 10) / 100
-  return isNaN(parsed) ? undefined : parsed
-}
 
 export default function ExternalExpenses() {
   const [expenses, setExpenses] = useState<ExternalExpense[]>([])
@@ -112,8 +90,8 @@ export default function ExternalExpenses() {
     } catch (error) {
       console.error(error)
       toast({
-        title: 'Erro',
-        description: 'Não foi possível carregar as saídas externas.',
+        title: 'Error',
+        description: 'Could not load external expenses.',
         variant: 'destructive',
       })
     }
@@ -136,16 +114,16 @@ export default function ExternalExpenses() {
         entry_date: values.entry_date.toISOString(),
       })
       toast({
-        title: 'Sucesso',
-        description: 'Saída externa registrada com sucesso!',
+        title: 'Success',
+        description: 'External expense logged successfully!',
       })
       setIsDialogOpen(false)
       form.reset()
     } catch (error) {
       console.error(error)
       toast({
-        title: 'Erro',
-        description: 'Não foi possível registrar a saída externa.',
+        title: 'Error',
+        description: 'Could not log external expense.',
         variant: 'destructive',
       })
     }
@@ -155,14 +133,14 @@ export default function ExternalExpenses() {
     try {
       await deleteExternalExpense(id)
       toast({
-        title: 'Sucesso',
-        description: 'Saída excluída com sucesso.',
+        title: 'Success',
+        description: 'Expense deleted successfully.',
       })
     } catch (error) {
       console.error(error)
       toast({
-        title: 'Erro',
-        description: 'Não foi possível excluir a saída.',
+        title: 'Error',
+        description: 'Could not delete expense.',
         variant: 'destructive',
       })
     } finally {
@@ -188,13 +166,6 @@ export default function ExternalExpenses() {
     })
   }, [expenses, filterMonth, filterQuarter, filterYear, filterPeriod])
 
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-    }).format(value)
-  }
-
   const currentYear = new Date().getFullYear()
   const years = Array.from({ length: 5 }, (_, i) => (currentYear - 2 + i).toString())
 
@@ -204,31 +175,31 @@ export default function ExternalExpenses() {
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
             <TrendingDown className="w-6 h-6 text-rose-600" />
-            Saídas Externas
+            External Expenses
           </h2>
-          <p className="text-slate-500">Gerencie e sincronize suas despesas externas.</p>
+          <p className="text-slate-500">Manage and sync your external expenses.</p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
             <Button className="bg-rose-600 hover:bg-rose-700">
               <Plus className="w-4 h-4 mr-2" />
-              Nova Saída
+              New Expense
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Registrar Saída Externa</DialogTitle>
+              <DialogTitle>Log External Expense</DialogTitle>
               <DialogDescription>
-                Preencha os dados da nova saída. Ela será sincronizada automaticamente no fluxo de
-                caixa.
+                Fill in the details for the new expense. It will be automatically synced to the cash
+                flow.
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="source">Fonte / Destino</Label>
+                <Label htmlFor="source">Source / Destination</Label>
                 <Input
                   id="source"
-                  placeholder="Ex: Pagamento de Fornecedor, Compra Avulsa..."
+                  placeholder="E.g.: Supplier Payment, Random Purchase..."
                   {...form.register('source')}
                 />
                 {form.formState.errors.source && (
@@ -236,10 +207,10 @@ export default function ExternalExpenses() {
                 )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="description">Descrição</Label>
+                <Label htmlFor="description">Description</Label>
                 <Input
                   id="description"
-                  placeholder="Ex: Material para o projeto..."
+                  placeholder="E.g.: Materials for project..."
                   {...form.register('description')}
                 />
                 {form.formState.errors.description && (
@@ -249,7 +220,7 @@ export default function ExternalExpenses() {
                 )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="value">Valor (R$)</Label>
+                <Label htmlFor="value">Amount ($)</Label>
                 <Controller
                   name="value"
                   control={form.control}
@@ -258,8 +229,8 @@ export default function ExternalExpenses() {
                       ref={ref}
                       id="value"
                       type="text"
-                      placeholder="R$ 0,00"
-                      value={formatCurrencyInput(value)}
+                      placeholder="$ 0.00"
+                      value={formatCurrencyInput(String(value || ''))}
                       onChange={(e) => {
                         onChange(parseCurrencyInput(e.target.value))
                       }}
@@ -271,7 +242,7 @@ export default function ExternalExpenses() {
                 )}
               </div>
               <div className="space-y-2 flex flex-col">
-                <Label>Data da Saída</Label>
+                <Label>Expense Date</Label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
@@ -282,9 +253,9 @@ export default function ExternalExpenses() {
                       )}
                     >
                       {form.watch('entry_date') ? (
-                        format(form.watch('entry_date'), 'dd/MM/yyyy')
+                        format(form.watch('entry_date'), 'MM/dd/yyyy')
                       ) : (
-                        <span>Selecione uma data</span>
+                        <span>Select a date</span>
                       )}
                       <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                     </Button>
@@ -304,7 +275,7 @@ export default function ExternalExpenses() {
                 )}
               </div>
               <Button type="submit" className="w-full bg-rose-600 hover:bg-rose-700">
-                Salvar Saída
+                Save Expense
               </Button>
             </form>
           </DialogContent>
@@ -316,10 +287,10 @@ export default function ExternalExpenses() {
           <div className="w-full sm:w-[180px]">
             <Select value={filterYear} onValueChange={setFilterYear}>
               <SelectTrigger>
-                <SelectValue placeholder="Ano" />
+                <SelectValue placeholder="Year" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos os Anos</SelectItem>
+                <SelectItem value="all">All Years</SelectItem>
                 {years.map((y) => (
                   <SelectItem key={y} value={y}>
                     {y}
@@ -331,26 +302,26 @@ export default function ExternalExpenses() {
           <div className="w-full sm:w-[180px]">
             <Select value={filterQuarter} onValueChange={setFilterQuarter}>
               <SelectTrigger>
-                <SelectValue placeholder="Trimestre" />
+                <SelectValue placeholder="Quarter" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos os Trimestres</SelectItem>
-                <SelectItem value="1">1º Trimestre (Q1)</SelectItem>
-                <SelectItem value="2">2º Trimestre (Q2)</SelectItem>
-                <SelectItem value="3">3º Trimestre (Q3)</SelectItem>
-                <SelectItem value="4">4º Trimestre (Q4)</SelectItem>
+                <SelectItem value="all">All Quarters</SelectItem>
+                <SelectItem value="1">1st Quarter (Q1)</SelectItem>
+                <SelectItem value="2">2nd Quarter (Q2)</SelectItem>
+                <SelectItem value="3">3rd Quarter (Q3)</SelectItem>
+                <SelectItem value="4">4th Quarter (Q4)</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="w-full sm:w-[180px]">
             <Select value={filterMonth} onValueChange={setFilterMonth}>
               <SelectTrigger>
-                <SelectValue placeholder="Mês" />
+                <SelectValue placeholder="Month" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos os Meses</SelectItem>
+                <SelectItem value="all">All Months</SelectItem>
                 {Array.from({ length: 12 }, (_, i) => {
-                  const monthName = format(new Date(2024, i, 1), 'MMMM', { locale: ptBR })
+                  const monthName = format(new Date(2024, i, 1), 'MMMM', { locale: enUS })
                   return (
                     <SelectItem key={i} value={i.toString()} className="capitalize">
                       {monthName}
@@ -363,12 +334,12 @@ export default function ExternalExpenses() {
           <div className="w-full sm:w-[180px]">
             <Select value={filterPeriod} onValueChange={setFilterPeriod}>
               <SelectTrigger>
-                <SelectValue placeholder="Período" />
+                <SelectValue placeholder="Period" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todo o Mês</SelectItem>
-                <SelectItem value="1">1ª Quinzena (1-15)</SelectItem>
-                <SelectItem value="2">2ª Quinzena (16-31)</SelectItem>
+                <SelectItem value="all">All Month</SelectItem>
+                <SelectItem value="1">1st Half (1-15)</SelectItem>
+                <SelectItem value="2">2nd Half (16-31)</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -378,10 +349,10 @@ export default function ExternalExpenses() {
           <Table>
             <TableHeader>
               <TableRow className="bg-slate-50 hover:bg-slate-50">
-                <TableHead>Data</TableHead>
-                <TableHead>Fonte</TableHead>
-                <TableHead>Descrição</TableHead>
-                <TableHead className="text-right">Valor</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead>Source</TableHead>
+                <TableHead>Description</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
                 <TableHead className="w-[80px]"></TableHead>
               </TableRow>
             </TableHeader>
@@ -389,14 +360,14 @@ export default function ExternalExpenses() {
               {filteredExpenses.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center h-24 text-slate-500">
-                    Nenhuma saída encontrada.
+                    No expenses found.
                   </TableCell>
                 </TableRow>
               ) : (
                 filteredExpenses.map((expense) => (
                   <TableRow key={expense.id}>
                     <TableCell className="font-medium text-slate-600 whitespace-nowrap">
-                      {format(parseISO(expense.entry_date), 'dd/MM/yyyy')}
+                      {format(parseISO(expense.entry_date), 'MM/dd/yyyy')}
                     </TableCell>
                     <TableCell>{expense.source}</TableCell>
                     <TableCell className="text-slate-500">{expense.description}</TableCell>
@@ -427,21 +398,21 @@ export default function ExternalExpenses() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir saída?</AlertDialogTitle>
+            <AlertDialogTitle>Delete expense?</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta ação não pode ser desfeita. A saída externa e a sua transação sincronizada no
-              fluxo de caixa serão permanentemente removidas.
+              This action cannot be undone. The external expense and its synchronized transaction in
+              the cash flow will be permanently removed.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               className="bg-rose-600 hover:bg-rose-700"
               onClick={() => {
                 if (expenseToDelete) handleDelete(expenseToDelete)
               }}
             >
-              Excluir
+              Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

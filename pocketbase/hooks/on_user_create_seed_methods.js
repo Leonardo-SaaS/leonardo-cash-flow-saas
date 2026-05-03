@@ -3,11 +3,11 @@ onRecordAfterCreateSuccess((e) => {
   const methodsCol = $app.findCollectionByNameOrId('methods')
 
   const defaultMethods = [
-    { name: 'Dinheiro', color: '#808080' },
-    { name: 'Cartão de Crédito', color: '#3b82f6' },
-    { name: 'Cartão de Débito', color: '#06b6d4' },
-    { name: 'PIX', color: '#14b8a6' },
-    { name: 'Boleto', color: '#f59e0b' },
+    { name: 'Cash', color: '#808080' },
+    { name: 'Credit Card', color: '#3b82f6' },
+    { name: 'Debit Card', color: '#06b6d4' },
+    { name: 'Bank Transfer', color: '#14b8a6' },
+    { name: 'Invoice', color: '#f59e0b' },
   ]
 
   for (const m of defaultMethods) {

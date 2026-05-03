@@ -7,14 +7,14 @@ export default function Forecast() {
   return (
     <div className="space-y-6 animate-fade-in-up">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">Previsão Financeira</h1>
-        <p className="text-slate-500">Planeje e visualize o fluxo de caixa dos próximos meses.</p>
+        <h1 className="text-3xl font-bold tracking-tight text-slate-900">Financial Forecast</h1>
+        <p className="text-slate-500">Plan and visualize the cash flow for upcoming months.</p>
       </div>
 
       <Tabs defaultValue="dashboard" className="w-full">
         <TabsList className="grid w-full grid-cols-2 max-w-[400px] mb-6">
-          <TabsTrigger value="dashboard">Visão Geral</TabsTrigger>
-          <TabsTrigger value="manage">Gerenciar Previsões</TabsTrigger>
+          <TabsTrigger value="dashboard">Overview</TabsTrigger>
+          <TabsTrigger value="manage">Manage Forecasts</TabsTrigger>
         </TabsList>
 
         <TabsContent value="dashboard" className="mt-0 outline-none">

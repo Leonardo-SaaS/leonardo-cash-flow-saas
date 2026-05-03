@@ -1,9 +1,16 @@
 import { useEffect, useRef } from 'react'
-import { stores } from '@/lib/mock-store'
+import pb from '@/lib/pocketbase/client'
+import type { RecordSubscription } from 'pocketbase'
 
+/**
+ * Hook for real-time subscriptions to a PocketBase collection.
+ * ALWAYS use this hook instead of subscribing inline.
+ * Uses the per-listener UnsubscribeFunc so multiple components
+ * can safely subscribe to the same collection without conflicts.
+ */
 export function useRealtime(
   collectionName: string,
-  callback: (data: any) => void,
+  callback: (data: RecordSubscription<any>) => void,
   enabled: boolean = true,
 ) {
   const callbackRef = useRef(callback)
@@ -12,19 +19,27 @@ export function useRealtime(
   useEffect(() => {
     if (!enabled) return
 
-    const storeName = collectionName as keyof typeof stores
-    const store = stores[storeName]
+    let unsubscribeFn: (() => Promise<void>) | undefined
+    let cancelled = false
 
-    if (!store) {
-      console.warn(`[useRealtime] Mock store for collection '${collectionName}' not found.`)
-      return
+    pb.collection(collectionName)
+      .subscribe('*', (e) => {
+        callbackRef.current(e)
+      })
+      .then((fn) => {
+        if (cancelled) {
+          fn().catch(() => {})
+        } else {
+          unsubscribeFn = fn
+        }
+      })
+
+    return () => {
+      cancelled = true
+      if (unsubscribeFn) {
+        unsubscribeFn().catch(() => {})
+      }
     }
-
-    const unsubscribe = store.subscribe(() => {
-      callbackRef.current({ action: 'mock_update' })
-    })
-
-    return () => unsubscribe()
   }, [collectionName, enabled])
 }
 

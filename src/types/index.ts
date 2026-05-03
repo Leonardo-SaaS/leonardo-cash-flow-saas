@@ -45,9 +45,9 @@ export interface Client {
   updated?: string
 }
 
-export type ReceivableStatus = 'Pendente' | 'Pago'
+export type ReceivableStatus = 'Pending' | 'Paid'
 
-export type RecurrenceType = 'única' | 'mensal' | 'trimestral' | 'anual'
+export type RecurrenceType = 'Once' | 'Monthly' | 'Quarterly' | 'Yearly'
 
 export interface Forecast {
   id: string

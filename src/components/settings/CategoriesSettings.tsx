@@ -50,16 +50,16 @@ export function CategoriesSettings() {
     try {
       if (editing) {
         await updateCategory(editing.id, { name, type, color })
-        toast({ title: 'Categoria atualizada' })
+        toast({ title: 'Category updated' })
       } else {
         await addCategory({ name, type, color, is_custom: true } as any)
-        toast({ title: 'Categoria criada com sucesso' })
+        toast({ title: 'Category created successfully' })
       }
       setIsOpen(false)
     } catch (error: any) {
-      if (error instanceof Error && error.message === 'Uma categoria com este nome já existe.') {
+      if (error instanceof Error && error.message === 'A category with this name already exists.') {
         setFieldErrors({ name: error.message })
-        toast({ title: 'Erro de validação', description: error.message, variant: 'destructive' })
+        toast({ title: 'Validation Error', description: error.message, variant: 'destructive' })
       } else if (error.response?.data) {
         const errors: Record<string, string> = {}
         Object.entries(error.response.data).forEach(([key, val]: any) => {
@@ -67,7 +67,7 @@ export function CategoriesSettings() {
         })
         setFieldErrors(errors)
       } else {
-        toast({ title: 'Erro ao salvar categoria', variant: 'destructive' })
+        toast({ title: 'Error saving category', variant: 'destructive' })
       }
     }
   }
@@ -75,9 +75,9 @@ export function CategoriesSettings() {
   const handleDelete = async (id: string) => {
     try {
       await deleteCategory(id)
-      toast({ title: 'Categoria removida' })
+      toast({ title: 'Category removed' })
     } catch (e) {
-      toast({ title: 'Erro ao remover', variant: 'destructive' })
+      toast({ title: 'Error removing', variant: 'destructive' })
     }
   }
 
@@ -86,15 +86,15 @@ export function CategoriesSettings() {
       <Card className="border-slate-200 shadow-sm">
         <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <CardTitle>Categorias Personalizadas</CardTitle>
-            <CardDescription>Crie, edite ou remova categorias de transações.</CardDescription>
+            <CardTitle>Custom Categories</CardTitle>
+            <CardDescription>Create, edit or remove transaction categories.</CardDescription>
           </div>
           <Button
             onClick={() => openModal()}
             className="bg-indigo-600 hover:bg-indigo-700 w-full sm:w-auto"
           >
             <Plus className="w-4 h-4 mr-2" />
-            Nova Categoria
+            New Category
           </Button>
         </CardHeader>
         <CardContent>
@@ -120,7 +120,7 @@ export function CategoriesSettings() {
                           : 'bg-rose-100 text-rose-700'
                       }`}
                     >
-                      {cat.type === 'income' ? 'Entrada' : 'Saída'}
+                      {cat.type === 'income' ? 'Income' : 'Expense'}
                     </span>
                   </div>
                 </div>
@@ -128,7 +128,7 @@ export function CategoriesSettings() {
                 <div className="flex items-center gap-2">
                   {!cat.is_custom ? (
                     <div className="flex items-center text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full">
-                      <ShieldCheck className="w-3.5 h-3.5 mr-1" /> Padrão
+                      <ShieldCheck className="w-3.5 h-3.5 mr-1" /> Default
                     </div>
                   ) : (
                     <>
@@ -160,20 +160,20 @@ export function CategoriesSettings() {
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>{editing ? 'Editar Categoria' : 'Nova Categoria'}</DialogTitle>
+            <DialogTitle>{editing ? 'Edit Category' : 'New Category'}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label>Nome da Categoria</Label>
+              <Label>Category Name</Label>
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Ex: Assinaturas Mensais"
+                placeholder="E.g.: Monthly Subscriptions"
               />
               {fieldErrors.name && <span className="text-xs text-red-500">{fieldErrors.name}</span>}
             </div>
             <div className="grid gap-2">
-              <Label>Tipo de Transação</Label>
+              <Label>Transaction Type</Label>
               <Select
                 value={type}
                 onValueChange={(v) => setType(v as TransactionType)}
@@ -183,13 +183,13 @@ export function CategoriesSettings() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="income">Entrada (Receita)</SelectItem>
-                  <SelectItem value="expense">Saída (Despesa)</SelectItem>
+                  <SelectItem value="income">Income</SelectItem>
+                  <SelectItem value="expense">Expense</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="grid gap-2">
-              <Label>Cor de Identificação</Label>
+              <Label>Identification Color</Label>
               <div className="flex items-center gap-3">
                 <input
                   type="color"
@@ -199,17 +199,17 @@ export function CategoriesSettings() {
                 />
                 <div className="flex flex-col">
                   <span className="text-sm font-medium uppercase text-slate-700">{color}</span>
-                  <span className="text-xs text-slate-500">Selecione para alterar</span>
+                  <span className="text-xs text-slate-500">Select to change</span>
                 </div>
               </div>
             </div>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setIsOpen(false)}>
-              Cancelar
+              Cancel
             </Button>
             <Button onClick={handleSave} className="bg-indigo-600 hover:bg-indigo-700">
-              Salvar Categoria
+              Save Category
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -25,7 +25,7 @@ export default function ForecastForm() {
   const [categoryId, setCategoryId] = useState('')
   const [value, setValue] = useState('')
   const [date, setDate] = useState('')
-  const [recurrence, setRecurrence] = useState<RecurrenceType>('mensal')
+  const [recurrence, setRecurrence] = useState<RecurrenceType>('Monthly')
   const [suggesting, setSuggesting] = useState(false)
 
   useEffect(() => {
@@ -37,8 +37,8 @@ export default function ForecastForm() {
   const handleSuggest = async () => {
     if (!categoryId || !date) {
       toast({
-        title: 'Atenção',
-        description: 'Selecione uma categoria e data primeiro.',
+        title: 'Attention',
+        description: 'Select a category and date first.',
         variant: 'destructive',
       })
       return
@@ -47,11 +47,11 @@ export default function ForecastForm() {
     try {
       const val = await suggestForecastValue(categoryId, date, type)
       setValue(val.toString())
-      toast({ title: 'Valor sugerido aplicado com base no histórico!' })
+      toast({ title: 'Suggested value applied based on history!' })
     } catch (err: any) {
       toast({
-        title: 'Não foi possível sugerir',
-        description: err.message || 'Dados insuficientes',
+        title: 'Could not suggest',
+        description: err.message || 'Not enough data',
         variant: 'destructive',
       })
     } finally {
@@ -72,12 +72,12 @@ export default function ForecastForm() {
         forecast_date: new Date(date).toISOString(),
         recurrence,
       })
-      toast({ title: 'Previsão adicionada com sucesso!' })
+      toast({ title: 'Forecast added successfully!' })
       setValue('')
       setDate('')
       setCategoryId('')
     } catch (error: any) {
-      toast({ title: 'Erro ao adicionar', description: error.message, variant: 'destructive' })
+      toast({ title: 'Error adding', description: error.message, variant: 'destructive' })
     } finally {
       setLoading(false)
     }
@@ -86,14 +86,14 @@ export default function ForecastForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Nova Previsão</CardTitle>
-        <CardDescription>Adicione uma entrada ou saída futura.</CardDescription>
+        <CardTitle>New Forecast</CardTitle>
+        <CardDescription>Add a future income or expense.</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Tipo</Label>
+              <Label>Type</Label>
               <Select
                 value={type}
                 onValueChange={(v: TransactionType) => {
@@ -105,16 +105,16 @@ export default function ForecastForm() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="income">Entrada</SelectItem>
-                  <SelectItem value="expense">Saída</SelectItem>
+                  <SelectItem value="income">Income</SelectItem>
+                  <SelectItem value="expense">Expense</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Categoria</Label>
+              <Label>Category</Label>
               <Select value={categoryId} onValueChange={setCategoryId} required>
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecione..." />
+                  <SelectValue placeholder="Select..." />
                 </SelectTrigger>
                 <SelectContent>
                   {filteredCategories.map((c) => (
@@ -129,7 +129,7 @@ export default function ForecastForm() {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <div className="flex items-center justify-between h-5">
-                <Label>Valor (R$)</Label>
+                <Label>Amount ($)</Label>
                 <Button
                   type="button"
                   variant="ghost"
@@ -137,14 +137,14 @@ export default function ForecastForm() {
                   className="h-6 px-2 text-indigo-600 hover:text-indigo-700 -mr-2"
                   onClick={handleSuggest}
                   disabled={!categoryId || !date || suggesting}
-                  title="Sugerir baseado no histórico"
+                  title="Suggest based on history"
                 >
                   {suggesting ? (
                     <Loader2 className="h-3 w-3 animate-spin mr-1" />
                   ) : (
                     <Wand2 className="h-3 w-3 mr-1" />
                   )}
-                  <span className="text-xs">Sugerir IA</span>
+                  <span className="text-xs">AI Suggestion</span>
                 </Button>
               </div>
               <Input
@@ -158,27 +158,27 @@ export default function ForecastForm() {
             </div>
             <div className="space-y-2">
               <div className="flex items-center h-5">
-                <Label>Data de Início</Label>
+                <Label>Start Date</Label>
               </div>
               <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
             </div>
           </div>
           <div className="space-y-2">
-            <Label>Recorrência</Label>
+            <Label>Recurrence</Label>
             <Select value={recurrence} onValueChange={(v: RecurrenceType) => setRecurrence(v)}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="única">Única</SelectItem>
-                <SelectItem value="mensal">Mensal</SelectItem>
-                <SelectItem value="trimestral">Trimestral</SelectItem>
-                <SelectItem value="anual">Anual</SelectItem>
+                <SelectItem value="Once">Once</SelectItem>
+                <SelectItem value="Monthly">Monthly</SelectItem>
+                <SelectItem value="Quarterly">Quarterly</SelectItem>
+                <SelectItem value="Yearly">Yearly</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? 'Adicionando...' : 'Salvar Previsão'}
+            {loading ? 'Adding...' : 'Save Forecast'}
           </Button>
         </form>
       </CardContent>

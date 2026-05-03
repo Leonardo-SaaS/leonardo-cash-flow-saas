@@ -60,7 +60,7 @@ export function CashFlowProvider({ children }: { children: ReactNode }) {
       (c) => c.name.trim().toLowerCase() === categoryData.name.trim().toLowerCase(),
     )
     if (exists) {
-      throw new Error('Uma categoria com este nome já existe.')
+      throw new Error('A category with this name already exists.')
     }
     return await createCategory(categoryData)
   }
@@ -71,7 +71,7 @@ export function CashFlowProvider({ children }: { children: ReactNode }) {
         (c) => c.id !== id && c.name.trim().toLowerCase() === data.name!.trim().toLowerCase(),
       )
       if (exists) {
-        throw new Error('Uma categoria com este nome já existe.')
+        throw new Error('A category with this name already exists.')
       }
     }
     return await updateCategory(id, data)

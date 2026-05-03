@@ -43,16 +43,16 @@ export function NewCategoryDialog() {
         is_custom: true,
       } as any)
       toast({
-        title: 'Sucesso!',
-        description: 'Nova categoria adicionada.',
+        title: 'Success!',
+        description: 'New category added.',
       })
       setOpen(false)
       setName('')
       setType('expense')
     } catch (error: any) {
-      if (error instanceof Error && error.message === 'Uma categoria com este nome já existe.') {
+      if (error instanceof Error && error.message === 'A category with this name already exists.') {
         setFieldErrors({ name: error.message })
-        toast({ title: 'Erro de validação', description: error.message, variant: 'destructive' })
+        toast({ title: 'Validation Error', description: error.message, variant: 'destructive' })
       } else if (error.response?.data) {
         const errors: Record<string, string> = {}
         Object.entries(error.response.data).forEach(([key, val]: any) => {
@@ -60,7 +60,7 @@ export function NewCategoryDialog() {
         })
         setFieldErrors(errors)
       } else {
-        toast({ title: 'Erro ao salvar categoria', variant: 'destructive' })
+        toast({ title: 'Error saving category', variant: 'destructive' })
       }
     }
   }
@@ -70,43 +70,43 @@ export function NewCategoryDialog() {
       <DialogTrigger asChild>
         <Button variant="outline" type="button" className="w-full sm:w-auto">
           <Plus className="w-4 h-4 mr-2" />
-          Adicionar Nova Categoria
+          Add New Category
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Nova Categoria</DialogTitle>
+          <DialogTitle>New Category</DialogTitle>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           <div className="grid gap-2">
-            <Label htmlFor="name">Nome da Categoria</Label>
+            <Label htmlFor="name">Category Name</Label>
             <Input
               id="name"
-              placeholder="Ex: Assinaturas"
+              placeholder="E.g.: Subscriptions"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
             {fieldErrors.name && <span className="text-xs text-red-500">{fieldErrors.name}</span>}
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="type">Tipo Padrão</Label>
+            <Label htmlFor="type">Default Type</Label>
             <Select value={type} onValueChange={(val) => setType(val as TransactionType)}>
               <SelectTrigger>
-                <SelectValue placeholder="Selecione o tipo" />
+                <SelectValue placeholder="Select type" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="income">Entrada</SelectItem>
-                <SelectItem value="expense">Saída</SelectItem>
+                <SelectItem value="income">Income</SelectItem>
+                <SelectItem value="expense">Expense</SelectItem>
               </SelectContent>
             </Select>
           </div>
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={() => setOpen(false)}>
-            Cancelar
+            Cancel
           </Button>
           <Button onClick={handleSave} className="bg-indigo-600 hover:bg-indigo-700">
-            Salvar
+            Save
           </Button>
         </DialogFooter>
       </DialogContent>

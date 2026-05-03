@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { format } from 'date-fns'
-import { ptBR } from 'date-fns/locale'
+import { enUS } from 'date-fns/locale'
 import { CalendarIcon, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { extractFieldErrors, getErrorMessage } from '@/lib/pocketbase/errors'
@@ -55,15 +55,15 @@ export function TransactionForm() {
 
     if (!isFormValid) {
       toast({
-        title: 'Campos incompletos',
-        description: 'Por favor, preencha todos os campos.',
+        title: 'Incomplete fields',
+        description: 'Please fill all fields.',
         variant: 'destructive',
       })
       return
     }
 
     if (amount <= 0) {
-      setFieldErrors({ amount: 'O valor deve ser maior que zero.' })
+      setFieldErrors({ amount: 'The amount must be greater than zero.' })
       return
     }
 
@@ -79,8 +79,8 @@ export function TransactionForm() {
       } as any)
 
       toast({
-        title: 'Sucesso',
-        description: 'Transação registrada com sucesso!',
+        title: 'Success',
+        description: 'Transaction saved successfully!',
         className: 'bg-emerald-50 border-emerald-200 text-emerald-900',
       })
 
@@ -94,8 +94,8 @@ export function TransactionForm() {
         setFieldErrors(extractedErrors)
       } else {
         toast({
-          title: 'Erro ao salvar transação',
-          description: getErrorMessage(error) || 'Ocorreu um erro inesperado.',
+          title: 'Error saving transaction',
+          description: getErrorMessage(error) || 'An unexpected error occurred.',
           variant: 'destructive',
         })
       }
@@ -107,7 +107,7 @@ export function TransactionForm() {
   return (
     <Card className="shadow-sm border-slate-200 lg:col-span-4 h-fit animate-slide-up">
       <CardHeader>
-        <CardTitle className="text-xl font-semibold">Novo Lançamento</CardTitle>
+        <CardTitle className="text-xl font-semibold">New Entry</CardTitle>
       </CardHeader>
       <CardContent>
         <Tabs
@@ -120,23 +120,23 @@ export function TransactionForm() {
               value="income"
               className="data-[state=active]:bg-emerald-500 data-[state=active]:text-white transition-all"
             >
-              Entrada
+              Income
             </TabsTrigger>
             <TabsTrigger
               value="expense"
               className="data-[state=active]:bg-rose-500 data-[state=active]:text-white transition-all"
             >
-              Saída
+              Expense
             </TabsTrigger>
           </TabsList>
         </Tabs>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="category">Categoria</Label>
+            <Label htmlFor="category">Category</Label>
             <Select value={categoryId} onValueChange={setCategoryId}>
               <SelectTrigger id="category">
-                <SelectValue placeholder="Selecione uma categoria" />
+                <SelectValue placeholder="Select a category" />
               </SelectTrigger>
               <SelectContent>
                 {filteredCategories.map((c) => (
@@ -149,10 +149,10 @@ export function TransactionForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="amount">Valor</Label>
+            <Label htmlFor="amount">Amount</Label>
             <Input
               id="amount"
-              placeholder="R$ 0,00"
+              placeholder="$ 0.00"
               value={amountStr}
               onChange={handleAmountChange}
               className="text-lg font-medium"
@@ -163,12 +163,10 @@ export function TransactionForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="method">Método de Transação</Label>
+            <Label htmlFor="method">Method</Label>
             <Select value={method} onValueChange={setMethod} disabled={methodsLoading}>
               <SelectTrigger id="method">
-                <SelectValue
-                  placeholder={methodsLoading ? 'Carregando...' : 'Selecione o método'}
-                />
+                <SelectValue placeholder={methodsLoading ? 'Loading...' : 'Select method'} />
               </SelectTrigger>
               <SelectContent>
                 {methods
@@ -189,7 +187,7 @@ export function TransactionForm() {
           </div>
 
           <div className="space-y-2">
-            <Label>Data</Label>
+            <Label>Date</Label>
             <Popover>
               <PopoverTrigger asChild>
                 <Button
@@ -200,7 +198,11 @@ export function TransactionForm() {
                   )}
                 >
                   <CalendarIcon className="mr-2 h-4 w-4" />
-                  {date ? format(date, 'PPP', { locale: ptBR }) : <span>Selecione uma data</span>}
+                  {date ? (
+                    format(date, 'MMM dd, yyyy', { locale: enUS })
+                  ) : (
+                    <span>Select a date</span>
+                  )}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
@@ -224,10 +226,10 @@ export function TransactionForm() {
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Registrando...
+                  Saving...
                 </>
               ) : (
-                'Registrar'
+                'Save Entry'
               )}
             </Button>
           </div>

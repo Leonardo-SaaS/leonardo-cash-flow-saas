@@ -27,7 +27,7 @@ export function TransactionHistory({ transactions }: { transactions: Transaction
       style={{ animationDelay: '100ms' }}
     >
       <CardHeader>
-        <CardTitle className="text-xl font-semibold">Transações</CardTitle>
+        <CardTitle className="text-xl font-semibold">Transactions</CardTitle>
       </CardHeader>
       <CardContent>
         {transactions.length === 0 ? (
@@ -35,25 +35,25 @@ export function TransactionHistory({ transactions }: { transactions: Transaction
             <div className="bg-slate-100 p-4 rounded-full mb-4">
               <ArrowDownRight className="w-8 h-8 text-slate-400" />
             </div>
-            <p className="text-lg font-medium">Nenhuma transação encontrada</p>
-            <p className="text-sm">Tente ajustar os filtros de período.</p>
+            <p className="text-lg font-medium">No transactions found</p>
+            <p className="text-sm">Try adjusting the period filters.</p>
           </div>
         ) : (
           <Table>
             <TableHeader>
               <TableRow className="bg-slate-50 hover:bg-slate-50">
-                <TableHead>Data</TableHead>
-                <TableHead>Tipo</TableHead>
-                <TableHead>Categoria</TableHead>
-                <TableHead className="hidden sm:table-cell">Método</TableHead>
-                <TableHead className="text-right">Valor</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead className="hidden sm:table-cell">Method</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {transactions.map((t) => (
                 <TableRow key={t.id} className="group">
                   <TableCell className="text-slate-500 whitespace-nowrap">
-                    {format(new Date(t.date), 'dd/MM/yyyy')}
+                    {format(new Date(t.date), 'MM/dd/yyyy')}
                   </TableCell>
                   <TableCell>
                     <span
@@ -69,7 +69,7 @@ export function TransactionHistory({ transactions }: { transactions: Transaction
                       ) : (
                         <ArrowDownRight className="w-3 h-3" />
                       )}
-                      {t.type === 'income' ? 'Entrada' : 'Saída'}
+                      {t.type === 'income' ? 'Income' : 'Expense'}
                     </span>
                   </TableCell>
                   <TableCell className="font-medium">
@@ -78,7 +78,7 @@ export function TransactionHistory({ transactions }: { transactions: Transaction
                         className="w-3 h-3 rounded-full shadow-inner"
                         style={{ backgroundColor: getCategory(t.categoryId)?.color || '#ccc' }}
                       />
-                      {getCategory(t.categoryId)?.name || 'Desconhecida'}
+                      {getCategory(t.categoryId)?.name || 'Unknown'}
                     </div>
                   </TableCell>
                   <TableCell className="hidden sm:table-cell text-slate-500">{t.method}</TableCell>

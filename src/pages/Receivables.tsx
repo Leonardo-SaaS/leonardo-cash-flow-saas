@@ -79,14 +79,13 @@ export default function Receivables() {
 
   const filtered = useMemo(() => {
     return receivables.filter((r) => {
-      const mappedStatus = r.status === 'Pago' ? 'Paid' : 'Pending'
-      if (statusFilter !== 'All' && mappedStatus !== statusFilter) return false
+      if (statusFilter !== 'All' && r.status !== statusFilter) return false
 
       const dueDate = startOfDay(new Date(r.due_date))
       const today = startOfDay(new Date())
 
       if (periodFilter === 'Overdue') {
-        if (!isBefore(dueDate, today) || mappedStatus !== 'Pending') return false
+        if (!isBefore(dueDate, today) || r.status !== 'Pending') return false
       } else if (periodFilter === 'Today') {
         if (!isToday(dueDate)) return false
       } else if (periodFilter === '7days') {
@@ -196,9 +195,7 @@ export default function Receivables() {
                 const total = r.original_value * (1 + r.interest_rate / 100)
                 const isOverdue =
                   isBefore(startOfDay(new Date(r.due_date)), startOfDay(new Date())) &&
-                  (r.status === 'Pendente' || r.status === 'Pending')
-
-                const mappedStatus = r.status === 'Pago' ? 'Paid' : 'Pending'
+                  r.status === 'Pending'
 
                 return (
                   <TableRow key={r.id}>
@@ -219,18 +216,18 @@ export default function Receivables() {
                     <TableCell>
                       <span
                         className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${
-                          mappedStatus === 'Paid'
+                          r.status === 'Paid'
                             ? 'bg-emerald-100 text-emerald-700'
                             : isOverdue
                               ? 'bg-rose-100 text-rose-700'
                               : 'bg-amber-100 text-amber-700'
                         }`}
                       >
-                        {mappedStatus}
+                        {r.status}
                       </span>
                     </TableCell>
                     <TableCell className="text-right">
-                      {mappedStatus === 'Pending' && (
+                      {r.status === 'Pending' && (
                         <Button
                           variant="ghost"
                           size="sm"

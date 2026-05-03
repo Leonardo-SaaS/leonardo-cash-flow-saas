@@ -39,21 +39,29 @@ export default function Search() {
         .reverse(),
     [transactions],
   )
+
+  const methods = useMemo(() => {
+    const m = new Set<string>()
+    transactions.forEach((t) => {
+      if (t.method) m.add(t.method)
+    })
+    return Array.from(m).sort()
+  }, [transactions])
+
   const months = [
-    'Janeiro',
-    'Fevereiro',
-    'Março',
-    'Abril',
-    'Maio',
-    'Junho',
-    'Julho',
-    'Agosto',
-    'Setembro',
-    'Outubro',
-    'Novembro',
-    'Dezembro',
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
   ]
-  const methods = ['Dinheiro', 'Débito', 'Crédito', 'Transferência']
 
   const filtered = useMemo(
     () =>
@@ -85,9 +93,9 @@ export default function Search() {
   return (
     <div className="space-y-6 animate-fade-in-up">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">Busca Avançada</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900">Advanced Search</h2>
         <p className="text-slate-500">
-          Utilize os filtros abaixo para localizar transações específicas em tempo real.
+          Use the filters below to find specific transactions in real-time.
         </p>
       </div>
 
@@ -95,14 +103,12 @@ export default function Search() {
         <CardHeader className="pb-3 border-b">
           <CardTitle className="text-base font-semibold flex items-center gap-2">
             <Filter className="w-4 h-4 text-indigo-600" />
-            Painel de Filtros
+            Filter Panel
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-4">
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-slate-500 uppercase">
-              Data Específica
-            </Label>
+            <Label className="text-xs font-semibold text-slate-500 uppercase">Specific Date</Label>
             <Input
               type="date"
               value={f.date}
@@ -112,28 +118,28 @@ export default function Search() {
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-slate-500 uppercase">Período do Mês</Label>
+            <Label className="text-xs font-semibold text-slate-500 uppercase">Month Period</Label>
             <Select value={f.period} onValueChange={(v) => u('period', v)}>
               <SelectTrigger className="h-9">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Qualquer período</SelectItem>
-                <SelectItem value="1-10">Dias 1 ao 10</SelectItem>
-                <SelectItem value="11-20">Dias 11 ao 20</SelectItem>
-                <SelectItem value="21-end">Dia 21 até o fim</SelectItem>
+                <SelectItem value="all">Any period</SelectItem>
+                <SelectItem value="1-10">Days 1 to 10</SelectItem>
+                <SelectItem value="11-20">Days 11 to 20</SelectItem>
+                <SelectItem value="21-end">Day 21 to end</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-slate-500 uppercase">Mês</Label>
+            <Label className="text-xs font-semibold text-slate-500 uppercase">Month</Label>
             <Select value={f.month} onValueChange={(v) => u('month', v)}>
               <SelectTrigger className="h-9">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Qualquer mês</SelectItem>
+                <SelectItem value="all">Any month</SelectItem>
                 {months.map((m, i) => (
                   <SelectItem key={i} value={i.toString()}>
                     {m}
@@ -144,29 +150,29 @@ export default function Search() {
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-slate-500 uppercase">Trimestre</Label>
+            <Label className="text-xs font-semibold text-slate-500 uppercase">Quarter</Label>
             <Select value={f.quarter} onValueChange={(v) => u('quarter', v)}>
               <SelectTrigger className="h-9">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Qualquer trimestre</SelectItem>
-                <SelectItem value="1">1º Trimestre (Jan-Mar)</SelectItem>
-                <SelectItem value="2">2º Trimestre (Abr-Jun)</SelectItem>
-                <SelectItem value="3">3º Trimestre (Jul-Set)</SelectItem>
-                <SelectItem value="4">4º Trimestre (Out-Dez)</SelectItem>
+                <SelectItem value="all">Any quarter</SelectItem>
+                <SelectItem value="1">1st Quarter (Jan-Mar)</SelectItem>
+                <SelectItem value="2">2nd Quarter (Apr-Jun)</SelectItem>
+                <SelectItem value="3">3rd Quarter (Jul-Sep)</SelectItem>
+                <SelectItem value="4">4th Quarter (Oct-Dec)</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-slate-500 uppercase">Ano</Label>
+            <Label className="text-xs font-semibold text-slate-500 uppercase">Year</Label>
             <Select value={f.year} onValueChange={(v) => u('year', v)}>
               <SelectTrigger className="h-9">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Qualquer ano</SelectItem>
+                <SelectItem value="all">Any year</SelectItem>
                 {years.map((y) => (
                   <SelectItem key={y} value={y}>
                     {y}
@@ -177,13 +183,13 @@ export default function Search() {
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-slate-500 uppercase">Categoria</Label>
+            <Label className="text-xs font-semibold text-slate-500 uppercase">Category</Label>
             <Select value={f.categoryId} onValueChange={(v) => u('categoryId', v)}>
               <SelectTrigger className="h-9">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todas as categorias</SelectItem>
+                <SelectItem value="all">All categories</SelectItem>
                 {categories.map((c) => (
                   <SelectItem key={c.id} value={c.id}>
                     {c.name}
@@ -194,27 +200,27 @@ export default function Search() {
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-slate-500 uppercase">Tipo</Label>
+            <Label className="text-xs font-semibold text-slate-500 uppercase">Type</Label>
             <Select value={f.type} onValueChange={(v) => u('type', v)}>
               <SelectTrigger className="h-9">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos os tipos</SelectItem>
-                <SelectItem value="income">Entrada</SelectItem>
-                <SelectItem value="expense">Saída</SelectItem>
+                <SelectItem value="all">All types</SelectItem>
+                <SelectItem value="income">Income</SelectItem>
+                <SelectItem value="expense">Expense</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-slate-500 uppercase">Método</Label>
+            <Label className="text-xs font-semibold text-slate-500 uppercase">Method</Label>
             <Select value={f.method} onValueChange={(v) => u('method', v)}>
               <SelectTrigger className="h-9">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Qualquer método</SelectItem>
+                <SelectItem value="all">Any method</SelectItem>
                 {methods.map((m) => (
                   <SelectItem key={m} value={m}>
                     {m}
@@ -225,9 +231,7 @@ export default function Search() {
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-slate-500 uppercase">
-              Valor Mínimo (R$)
-            </Label>
+            <Label className="text-xs font-semibold text-slate-500 uppercase">Min Amount ($)</Label>
             <Input
               type="number"
               placeholder="0.00"
@@ -238,9 +242,7 @@ export default function Search() {
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-slate-500 uppercase">
-              Valor Máximo (R$)
-            </Label>
+            <Label className="text-xs font-semibold text-slate-500 uppercase">Max Amount ($)</Label>
             <Input
               type="number"
               placeholder="999.00"

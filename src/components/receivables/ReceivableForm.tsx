@@ -34,14 +34,13 @@ export default function ReceivableForm({
     setErrors({})
 
     if (!clientId) {
-      setErrors({ client_id: 'Selecione um cliente' })
+      setErrors({ client_id: 'Select a client' })
       setLoading(false)
       return
     }
 
     const fd = new FormData(e.currentTarget)
     const dueDateString = fd.get('due_date') as string
-    // Avoid timezone shifting by parsing strictly as local noon or using string + 'T12:00:00Z'
     const dueIso = new Date(`${dueDateString}T12:00:00`).toISOString()
 
     const data = {
@@ -50,23 +49,23 @@ export default function ReceivableForm({
       original_value: parseFloat(fd.get('original_value') as string),
       interest_rate: parseFloat(fd.get('interest_rate') as string) || 0,
       due_date: dueIso,
-      status: 'Pendente' as const,
+      status: 'Pending' as const,
     }
 
     if (data.original_value <= 0) {
-      setErrors({ original_value: 'O valor deve ser positivo' })
+      setErrors({ original_value: 'Amount must be positive' })
       setLoading(false)
       return
     }
     if (data.interest_rate < 0) {
-      setErrors({ interest_rate: 'A taxa não pode ser negativa' })
+      setErrors({ interest_rate: 'Rate cannot be negative' })
       setLoading(false)
       return
     }
 
     try {
       await createReceivable(data)
-      toast({ title: 'Sucesso', description: 'Conta a receber adicionada.' })
+      toast({ title: 'Success', description: 'Receivable added.' })
       onSuccess()
     } catch (err) {
       setErrors(extractFieldErrors(err))
@@ -78,10 +77,10 @@ export default function ReceivableForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 mt-4">
       <div className="space-y-2">
-        <Label>Cliente *</Label>
+        <Label>Client *</Label>
         <Select value={clientId} onValueChange={setClientId}>
           <SelectTrigger>
-            <SelectValue placeholder="Selecione..." />
+            <SelectValue placeholder="Select..." />
           </SelectTrigger>
           <SelectContent>
             {clients.map((c) => (
@@ -94,13 +93,13 @@ export default function ReceivableForm({
         {errors.client_id && <p className="text-xs text-rose-500">{errors.client_id}</p>}
       </div>
       <div className="space-y-2">
-        <Label htmlFor="description">Descrição *</Label>
+        <Label htmlFor="description">Description *</Label>
         <Input id="description" name="description" required />
         {errors.description && <p className="text-xs text-rose-500">{errors.description}</p>}
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label htmlFor="original_value">Valor Original (R$) *</Label>
+          <Label htmlFor="original_value">Original Amount ($) *</Label>
           <Input
             id="original_value"
             name="original_value"
@@ -114,7 +113,7 @@ export default function ReceivableForm({
           )}
         </div>
         <div className="space-y-2">
-          <Label htmlFor="interest_rate">Taxa Juros (%)</Label>
+          <Label htmlFor="interest_rate">Interest Rate (%)</Label>
           <Input
             id="interest_rate"
             name="interest_rate"
@@ -127,13 +126,13 @@ export default function ReceivableForm({
         </div>
       </div>
       <div className="space-y-2">
-        <Label htmlFor="due_date">Data de Vencimento *</Label>
+        <Label htmlFor="due_date">Due Date *</Label>
         <Input id="due_date" name="due_date" type="date" required />
         {errors.due_date && <p className="text-xs text-rose-500">{errors.due_date}</p>}
       </div>
       <Button type="submit" className="w-full" disabled={loading}>
         {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-        Salvar
+        Save
       </Button>
     </form>
   )

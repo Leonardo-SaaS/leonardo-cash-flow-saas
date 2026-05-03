@@ -7,7 +7,7 @@ import {
   parseISO,
   isSameMonth,
 } from 'date-fns'
-import { ptBR } from 'date-fns/locale'
+import { enUS } from 'date-fns/locale'
 import type { Forecast } from '@/types'
 
 export function isForecastInMonth(f: Forecast, targetDate: Date) {
@@ -16,10 +16,10 @@ export function isForecastInMonth(f: Forecast, targetDate: Date) {
 
   if (isBefore(target, fDate)) return false
 
-  if (f.recurrence === 'única') return isSameMonth(target, fDate)
-  if (f.recurrence === 'mensal') return true
-  if (f.recurrence === 'trimestral') return differenceInMonths(target, fDate) % 3 === 0
-  if (f.recurrence === 'anual') return differenceInMonths(target, fDate) % 12 === 0
+  if (f.recurrence === 'Once') return isSameMonth(target, fDate)
+  if (f.recurrence === 'Monthly') return true
+  if (f.recurrence === 'Quarterly') return differenceInMonths(target, fDate) % 3 === 0
+  if (f.recurrence === 'Yearly') return differenceInMonths(target, fDate) % 12 === 0
 
   return false
 }
@@ -122,7 +122,7 @@ export function generate12MonthProjection(forecasts: Forecast[], transactions: a
     const suggestedExpense = calcTrend(monthlyExpenseTotals, tYear, tMonth)
 
     data.push({
-      month: format(targetMonthDate, 'MMM/yy', { locale: ptBR }),
+      month: format(targetMonthDate, 'MMM/yy', { locale: enUS }),
       income,
       expense,
       suggestedIncome,

@@ -63,10 +63,10 @@ export function MethodsSettings() {
     )
 
     if (exists) {
-      setFieldErrors({ name: 'Um método com este nome já existe.' })
+      setFieldErrors({ name: 'A method with this name already exists.' })
       toast({
-        title: 'Erro de validação',
-        description: 'Um método com este nome já existe.',
+        title: 'Validation Error',
+        description: 'A method with this name already exists.',
         variant: 'destructive',
       })
       return
@@ -75,10 +75,10 @@ export function MethodsSettings() {
     try {
       if (editing) {
         await updateMethod(editing.id, { name, color, type })
-        toast({ title: 'Método atualizado' })
+        toast({ title: 'Method updated' })
       } else {
         await createMethod({ name, color, type, is_custom: true })
-        toast({ title: 'Método criado com sucesso' })
+        toast({ title: 'Method created successfully' })
       }
       setIsOpen(false)
     } catch (error: any) {
@@ -89,7 +89,7 @@ export function MethodsSettings() {
         })
         setFieldErrors(errors)
       } else {
-        toast({ title: 'Erro ao salvar método', variant: 'destructive' })
+        toast({ title: 'Error saving method', variant: 'destructive' })
       }
     }
   }
@@ -97,9 +97,9 @@ export function MethodsSettings() {
   const handleDelete = async (id: string) => {
     try {
       await deleteMethod(id)
-      toast({ title: 'Método removido' })
+      toast({ title: 'Method removed' })
     } catch (e) {
-      toast({ title: 'Erro ao remover', variant: 'destructive' })
+      toast({ title: 'Error removing', variant: 'destructive' })
     }
   }
 
@@ -108,15 +108,15 @@ export function MethodsSettings() {
       <Card className="border-slate-200 shadow-sm">
         <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <CardTitle>Métodos de Transação</CardTitle>
-            <CardDescription>Gerencie suas formas de pagamento e recebimento.</CardDescription>
+            <CardTitle>Transaction Methods</CardTitle>
+            <CardDescription>Manage your payment and receipt methods.</CardDescription>
           </div>
           <Button
             onClick={() => openModal()}
             className="bg-indigo-600 hover:bg-indigo-700 w-full sm:w-auto"
           >
             <Plus className="w-4 h-4 mr-2" />
-            Novo Método
+            New Method
           </Button>
         </CardHeader>
         <CardContent>
@@ -141,14 +141,14 @@ export function MethodsSettings() {
                 <div className="flex items-center gap-2">
                   <div className="flex items-center text-[10px] font-semibold tracking-wider uppercase text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
                     {method.type === 'income'
-                      ? 'Entrada'
+                      ? 'Income'
                       : method.type === 'expense'
-                        ? 'Saída'
-                        : 'Ambos'}
+                        ? 'Expense'
+                        : 'Both'}
                   </div>
                   {!method.is_custom ? (
                     <div className="flex items-center text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full ml-2">
-                      <ShieldCheck className="w-3.5 h-3.5 mr-1" /> Padrão
+                      <ShieldCheck className="w-3.5 h-3.5 mr-1" /> Default
                     </div>
                   ) : (
                     <>
@@ -172,19 +172,19 @@ export function MethodsSettings() {
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Excluir método?</AlertDialogTitle>
+                            <AlertDialogTitle>Delete method?</AlertDialogTitle>
                             <AlertDialogDescription>
-                              Tem certeza que deseja excluir o método "{method.name}"? Esta ação não
-                              pode ser desfeita.
+                              Are you sure you want to delete the method "{method.name}"? This
+                              action cannot be undone.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
-                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
                             <AlertDialogAction
                               onClick={() => handleDelete(method.id)}
                               className="bg-rose-500 hover:bg-rose-600 text-white"
                             >
-                              Excluir
+                              Delete
                             </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
@@ -201,33 +201,33 @@ export function MethodsSettings() {
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>{editing ? 'Editar Método' : 'Novo Método'}</DialogTitle>
+            <DialogTitle>{editing ? 'Edit Method' : 'New Method'}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label>Nome do Método</Label>
+              <Label>Method Name</Label>
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Ex: Vale Alimentação"
+                placeholder="E.g.: Meal Voucher"
               />
               {fieldErrors.name && <span className="text-xs text-red-500">{fieldErrors.name}</span>}
             </div>
             <div className="grid gap-2">
-              <Label>Tipo de Transação</Label>
+              <Label>Transaction Type</Label>
               <Select value={type} onValueChange={(val: any) => setType(val)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecione o tipo" />
+                  <SelectValue placeholder="Select type" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="both">Ambos (Entrada e Saída)</SelectItem>
-                  <SelectItem value="income">Apenas Entrada</SelectItem>
-                  <SelectItem value="expense">Apenas Saída</SelectItem>
+                  <SelectItem value="both">Both (Income and Expense)</SelectItem>
+                  <SelectItem value="income">Income Only</SelectItem>
+                  <SelectItem value="expense">Expense Only</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="grid gap-2">
-              <Label>Cor de Identificação</Label>
+              <Label>Identification Color</Label>
               <div className="flex items-center gap-3">
                 <input
                   type="color"
@@ -237,17 +237,17 @@ export function MethodsSettings() {
                 />
                 <div className="flex flex-col">
                   <span className="text-sm font-medium uppercase text-slate-700">{color}</span>
-                  <span className="text-xs text-slate-500">Selecione para alterar</span>
+                  <span className="text-xs text-slate-500">Select to change</span>
                 </div>
               </div>
             </div>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setIsOpen(false)}>
-              Cancelar
+              Cancel
             </Button>
             <Button onClick={handleSave} className="bg-indigo-600 hover:bg-indigo-700">
-              Salvar Método
+              Save Method
             </Button>
           </DialogFooter>
         </DialogContent>

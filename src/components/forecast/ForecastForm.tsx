@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react'
-import { useAuth } from '@/hooks/use-auth'
 import { createForecast, suggestForecastValue } from '@/services/forecasts'
 import pb from '@/lib/pocketbase/client'
 import type { Category, TransactionType, RecurrenceType } from '@/types'
@@ -18,7 +17,6 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 
 export default function ForecastForm() {
-  const { user } = useAuth()
   const { toast } = useToast()
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(false)
@@ -63,12 +61,11 @@ export default function ForecastForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!user || !categoryId || !value || !date) return
+    if (!categoryId || !value || !date) return
 
     setLoading(true)
     try {
       await createForecast({
-        user_id: user.id,
         type,
         category_id: categoryId,
         value: Number(value),

@@ -3,8 +3,4 @@ import { Client } from '@/types'
 
 export const getClients = () => pb.collection('clients').getFullList<Client>({ sort: 'name' })
 
-export const createClient = (data: Partial<Client>) =>
-  pb.collection('clients').create<Client>({
-    ...data,
-    user_id: pb.authStore.record?.id,
-  })
+export const createClient = (data: Partial<Client>) => pb.collection('clients').create<Client>(data)

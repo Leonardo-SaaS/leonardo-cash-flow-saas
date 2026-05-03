@@ -10,7 +10,6 @@ export const getReceivables = () =>
 export const createReceivable = (data: Partial<Receivable>) =>
   pb.collection('receivables').create<Receivable>({
     ...data,
-    user_id: pb.authStore.record?.id,
     status: data.status || 'Pendente',
   })
 

@@ -9,7 +9,6 @@ export function useMethods() {
   const [loading, setLoading] = useState(true)
 
   const loadMethods = useCallback(async () => {
-    if (!pb.authStore.record) return
     try {
       const records = await getMethods()
       setMethods(records)
@@ -24,13 +23,9 @@ export function useMethods() {
     loadMethods()
   }, [loadMethods])
 
-  useRealtime(
-    'methods',
-    () => {
-      loadMethods()
-    },
-    !!pb.authStore.record,
-  )
+  useRealtime('methods', () => {
+    loadMethods()
+  })
 
   return { methods, loading, loadMethods }
 }

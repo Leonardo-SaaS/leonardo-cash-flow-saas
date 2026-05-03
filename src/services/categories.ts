@@ -6,7 +6,7 @@ export const getCategories = async () => {
 }
 
 export const createCategory = async (data: Partial<Category>) => {
-  return pb.collection('categories').create<Category>({ ...data, user_id: pb.authStore.record?.id })
+  return pb.collection('categories').create<Category>(data)
 }
 
 export const updateCategory = async (id: string, data: Partial<Category>) => {

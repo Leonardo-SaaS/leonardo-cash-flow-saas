@@ -24,13 +24,11 @@ import { formatCurrencyInput, parseCurrencyInput } from '@/lib/formatters'
 import { useToast } from '@/hooks/use-toast'
 import { NewCategoryDialog } from './NewCategoryDialog'
 import { useMethods } from '@/hooks/use-methods'
-import { useAuth } from '@/hooks/use-auth'
 
 export function TransactionForm() {
   const { categories, addTransaction } = useCashFlow()
   const { methods, loading: methodsLoading } = useMethods()
   const { toast } = useToast()
-  const { user } = useAuth()
 
   const [type, setType] = useState<TransactionType>('income')
   const [amountStr, setAmountStr] = useState('')
@@ -73,7 +71,6 @@ export function TransactionForm() {
 
     try {
       await addTransaction({
-        user_id: user?.id,
         type,
         categoryId,
         amount,

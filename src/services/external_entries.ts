@@ -6,9 +6,7 @@ export const getExternalEntries = async () => {
 }
 
 export const createExternalEntry = async (data: Partial<ExternalEntry>) => {
-  return pb
-    .collection('external_entries')
-    .create<ExternalEntry>({ ...data, user_id: pb.authStore.record?.id })
+  return pb.collection('external_entries').create<ExternalEntry>(data)
 }
 
 export const deleteExternalEntry = async (id: string) => {

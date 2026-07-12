@@ -74,8 +74,8 @@ npm run format
 .
 ├── src/              # Código fonte da aplicação
 ├── public/           # Arquivos estáticos
-├── dist/             # Build de produção (gerado)
-├── node_modules/     # Dependências (gerado)
+├── dist/             # Build de produção
+├── node_modules/     # Dependências
 └── package.json      # Configurações e dependências do projeto
 ```
 
